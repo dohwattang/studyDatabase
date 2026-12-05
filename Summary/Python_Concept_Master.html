@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>파이썬 기초 개념 마스터 워크북 & 오류 디버깅 노트</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Pyodide v0.26.4 for real in-browser Python 3.12 execution -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+
+  <style>
+    :root {
+      --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+
+    code, pre, .font-mono {
+      font-family: var(--font-mono);
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Header (Exact MySQL_Concept_Master.html Layout with Python Sky/Blue Accent) -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 min-h-[4rem] flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3 min-w-0 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-sky-500 flex items-center justify-center shrink-0 shadow-inner">
+          <i data-lucide="code-2" class="w-5 h-5 text-slate-950"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-sm sm:text-base lg:text-lg tracking-tight truncate">파이썬 기초 개념 마스터 워크북</h1>
+            <span class="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 shrink-0">
+              <i data-lucide="terminal" class="w-3 h-3"></i>
+              <span>실습 2~14.py + gugudan + txt/csv + 기말 15선 + 디버깅</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block truncate">브라우저 내 Python 3.12 실시간 실행 · Turtle 캔버스 &amp; Tkinter 시뮬레이터 · 실습 코드 전 줄 한국어 주석 · 기말 대비 15선 자동채점</p>
+        </div>
+      </div>
+
+      <!-- Center: 4 Mode Switcher Tabs -->
+      <div class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 gap-1 shrink-0 overflow-x-auto max-w-full">
+        <button id="btnModeStudy" onclick="switchViewMode('study')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-sky-600 text-white shadow">
+          <i data-lucide="terminal" class="w-4 h-4 shrink-0"></i>
+          <span>파일별 개념 &amp; 실시간 실습</span>
+        </button>
+        <button id="btnModeFinal" onclick="switchViewMode('final')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-300 hover:text-white">
+          <i data-lucide="award" class="w-4 h-4 shrink-0"></i>
+          <span>기말 대비 15선 (채점)</span>
+        </button>
+        <button id="btnModeDebug" onclick="switchViewMode('debug')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-300 hover:text-white">
+          <i data-lucide="bug" class="w-4 h-4 shrink-0"></i>
+          <span>오류 디버깅 &amp; 핵심 요약노트</span>
+        </button>
+        <button id="btnModeReference" onclick="switchViewMode('reference')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-300 hover:text-white">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+          <span>실습 파일(txt/csv) &amp; 문법 사전</span>
+        </button>
+      </div>
+
+      <!-- Right: Quick Tools -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openSyntaxModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition whitespace-nowrap">
+          <i data-lucide="book-open" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
+          <span>핵심 문법 빠른 사전</span>
+        </button>
+        <button onclick="openConfirmModal('all')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 border border-slate-700 transition whitespace-nowrap" title="저장된 진도/메모/점수 초기화">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 shrink-0"></i>
+          <span class="hidden md:inline">진도 초기화</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MODE 1: INTERACTIVE PYTHON STUDY & PRACTICE                           -->
+  <!-- ===================================================================== -->
+  <main id="studyModeContainer" class="flex-1 max-w-[1600px] w-full mx-auto flex flex-col lg:flex-row overflow-hidden min-h-[calc(100vh-4rem)]">
+    
+    <!-- Left Sidebar -->
+    <aside class="w-full lg:w-80 xl:w-88 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col shrink-0">
+      <div class="p-4 border-b border-slate-200 space-y-3 bg-slate-50/60">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">학습 진도율</span>
+          <span id="progressCountText" class="text-xs font-bold text-sky-600">0 / 12 완료 (0%)</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progressBarFill" class="h-full bg-sky-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="text" oninput="renderSidebarList()" placeholder="파일명, 문법(슬라이싱, 딕셔너리, for, turtle, csv) 검색..." class="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent" />
+        </div>
+
+        <div class="flex items-center gap-1 pt-0.5">
+          <button onclick="setSidebarFilter('all')" id="filterBtn_all" class="flex-1 py-1 text-[11px] font-semibold rounded-md bg-sky-600 text-white transition">전체</button>
+          <button onclick="setSidebarFilter('starred')" id="filterBtn_starred" class="flex-1 py-1 text-[11px] font-semibold rounded-md bg-slate-100 text-slate-600 hover:bg-slate-200 transition">★ 중요</button>
+          <button onclick="setSidebarFilter('uncompleted')" id="filterBtn_uncompleted" class="flex-1 py-1 text-[11px] font-semibold rounded-md bg-slate-100 text-slate-600 hover:bg-slate-200 transition">미완료</button>
+          <button onclick="setSidebarFilter('debug')" id="filterBtn_debug" class="flex-1 py-1 text-[11px] font-semibold rounded-md bg-slate-100 text-slate-600 hover:bg-slate-200 transition">심화/디버깅</button>
+        </div>
+      </div>
+
+      <div id="sidebarListContainer" class="flex-1 overflow-y-auto p-3 space-y-4 max-h-[320px] lg:max-h-[calc(100vh-14.5rem)]">
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <section class="flex-1 flex flex-col min-w-0 bg-slate-50 overflow-y-auto">
+      <!-- Top Banner -->
+      <div class="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="activeChapterBadge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-sky-50 text-sky-700 border border-sky-200"></span>
+            <h2 id="activeFileName" class="text-lg sm:text-xl font-extrabold text-slate-900 font-mono"></h2>
+            <span id="activeSubFileBadge" class="px-2 py-0.5 text-xs font-mono font-semibold rounded bg-indigo-50 text-indigo-800 border border-indigo-200"></span>
+          </div>
+          <p id="activeTitleDesc" class="text-sm text-slate-600 font-medium"></p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btnToggleStar" onclick="toggleStarCurrent()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-amber-50 transition">
+            <i data-lucide="star" class="w-4 h-4"></i>
+            <span>중요 표시</span>
+          </button>
+          <button id="btnToggleDone" onclick="toggleDoneCurrent()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-sky-50 transition">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>학습 완료</span>
+          </button>
+          <div class="h-5 w-px bg-slate-200 mx-1"></div>
+          <button onclick="navigateLesson(-1)" class="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700" title="이전 단원">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <button onclick="navigateLesson(1)" class="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700" title="다음 단원">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 12-Col Workspace -->
+      <div class="p-4 sm:p-6 grid grid-cols-1 xl:grid-cols-12 gap-6">
+        
+        <!-- Left 7 Cols: Python Editor + Concepts + Pitfalls + Practice Drills -->
+        <div class="xl:col-span-7 flex flex-col gap-5">
+          
+          <!-- Python Editor -->
+          <div class="bg-slate-900 rounded-2xl shadow-lg border border-slate-800 overflow-hidden flex flex-col">
+            <div class="bg-slate-950 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-2">
+                <button id="tabBtnPy" onclick="switchCodeTab('py')" class="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-semibold bg-sky-600 text-white">
+                  <i data-lucide="file-code-2" class="w-3.5 h-3.5"></i>
+                  <span>main.py (Python 3.12)</span>
+                </button>
+                <button id="tabBtnData" onclick="switchCodeTab('data')" class="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-semibold bg-slate-800 text-slate-300 hover:text-white">
+                  <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+                  <span>원본 요약/데이터 (txt·csv)</span>
+                </button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="resetCurrentCode()" class="px-2.5 py-1 rounded text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">초기화</button>
+                <button onclick="copyCurrentCode()" class="px-2.5 py-1 rounded text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">코드 복사</button>
+                <button onclick="runLivePython()" class="flex items-center gap-1 px-3 py-1 rounded text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                  <span>코드 실행 (Ctrl+Enter)</span>
+                </button>
+              </div>
+            </div>
+            <div class="relative">
+              <textarea id="codeEditorPy" spellcheck="false" class="w-full h-72 sm:h-80 p-4 bg-slate-900 text-sky-100 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y"></textarea>
+              <textarea id="codeEditorData" readonly spellcheck="false" class="hidden w-full h-72 sm:h-80 p-4 bg-slate-900 text-amber-100 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y"></textarea>
+            </div>
+          </div>
+
+          <!-- Key Concepts & Pitfalls -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-base">핵심 파이썬 개념 &amp; 실습 정리</h3>
+              </div>
+              <div id="activeTagsContainer" class="flex items-center gap-1.5 flex-wrap"></div>
+            </div>
+
+            <div id="activeExplanationList" class="space-y-2.5 text-sm text-slate-700 leading-relaxed"></div>
+
+            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-3">
+              <i data-lucide="sparkles" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+              <div class="text-xs sm:text-sm text-amber-950 leading-relaxed">
+                <span class="font-bold">시험 &amp; 실무 핵심 포인트: </span>
+                <span id="activeExamTip"></span>
+              </div>
+            </div>
+
+            <div id="deepPitfallContainer" class="hidden pt-3 border-t border-slate-100 space-y-3"></div>
+          </div>
+
+          <!-- Interactive Drills -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <i data-lucide="list-checks" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base">실습 미션 &amp; 핵심 연습문제</h3>
+                  <p class="text-[11px] text-slate-500">버튼을 눌러 전 줄 주석이 달린 모범 코드를 에디터에 불러오고 즉시 실행해 보세요.</p>
+                </div>
+              </div>
+              <button onclick="toggleAllDrillAnswers()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                모범답안 전체 펼치기/접기
+              </button>
+            </div>
+            <div id="activeDrillsContainer" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Console + Stdin + Turtle/Tkinter + Cheat Sheet + Memo -->
+        <div class="xl:col-span-5 flex flex-col gap-5">
+          
+          <!-- Live Result Console Card -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+            <div class="bg-slate-900 text-white px-4 py-3 border-b border-slate-800 flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-2">
+                <span class="flex gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                </span>
+                <span id="pyodideStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 ml-1">Python 3.12 엔진 로딩 중...</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="resetVirtualFiles()" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition">파일/환경 초기화</button>
+                <button onclick="runLivePython()" class="text-xs text-sky-400 hover:text-sky-300 font-semibold flex items-center gap-1">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                  <span>재실행</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Inspect Bar -->
+            <div class="bg-slate-100 px-3 py-2 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto">
+              <span class="text-[11px] font-bold text-slate-500 shrink-0 mr-1">빠른 실행:</span>
+              <button onclick="quickInspectItem('finaltext')" class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 shrink-0 transition">finaltext.txt</button>
+              <button onclick="quickInspectItem('csv')" class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 shrink-0 transition">python2.csv</button>
+              <button onclick="quickInspectItem('gugudan')" class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 shrink-0 transition">gugudan.py</button>
+              <button onclick="quickInspectItem('types')" class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 shrink-0 transition">내장타입 확인</button>
+            </div>
+
+            <!-- Stdin Box -->
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="stdinInput" class="text-[11px] font-bold text-slate-600 flex items-center gap-1">
+                  <i data-lucide="keyboard" class="w-3.5 h-3.5 text-sky-600"></i>
+                  <span>표준 입력 (input() 테스트용, 줄바꿈 구분)</span>
+                </label>
+                <button onclick="document.getElementById('stdinInput').value=''" class="text-[10px] text-slate-400 hover:text-slate-600">비우기</button>
+              </div>
+              <textarea id="stdinInput" rows="2" spellcheck="false" placeholder="input() 호출 시 순서대로 들어갈 값을 한 줄에 하나씩 입력하세요..." class="w-full p-2 text-xs font-mono bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 resize-y"></textarea>
+            </div>
+
+            <!-- Output Container (stdout + Turtle Canvas + Tkinter Preview) -->
+            <div id="pyResultContainer" class="p-4 bg-white min-h-[240px] max-h-[540px] overflow-auto space-y-3">
+              <div class="text-xs text-slate-400">Python 3.12 (Pyodide) 엔진을 초기화하고 있습니다. 잠시만 기다려 주세요...</div>
+            </div>
+          </div>
+
+          <!-- Cheat Sheet Card -->
+          <div class="bg-slate-900 text-slate-100 rounded-2xl shadow-sm border border-slate-800 p-5 space-y-3">
+            <div class="flex items-center gap-2 border-b border-slate-800 pb-2.5">
+              <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+              <h3 id="cheatSheetTitle" class="font-bold text-sm text-white">단원 핵심 치트시트</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse">
+                <tbody id="cheatSheetBody" class="divide-y divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Personal Study Memo -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <i data-lucide="pen-line" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm">나만의 파이썬 개념 &amp; 오답 메모</h3>
+                  <p class="text-[11px] text-slate-500">브라우저(localStorage)에 단원별로 자동 저장됩니다.</p>
+                </div>
+              </div>
+              <span id="noteSavedIndicator" class="text-[11px] text-sky-600 font-medium opacity-0 transition-opacity">자동 저장됨 ✓</span>
+            </div>
+            <textarea id="personalNoteInput" oninput="savePersonalNote()" rows="4" placeholder="헷갈린 문법(예: 슬라이싱 끝 인덱스 제외, reverse() vs sort(reverse=True), global 키워드 등)을 자유롭게 기록해 두세요..." class="w-full p-3 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition"></textarea>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODE 2: FINAL PRACTICE 15 PROBLEMS (AUTO-GRADING, 100 POINTS)         -->
+  <!-- ===================================================================== -->
+  <section id="finalModeContainer" class="hidden flex-1 flex-col bg-slate-100">
+    <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-sky-500/30 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+            <i data-lucide="award" class="w-3.5 h-3.5"></i>
+            <span>FINAL PRACTICE · 15 PROBLEMS · 100 POINTS PYTHON AUTO-GRADER</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">파이썬 기말 대비 연습문제 15선 (실시간 실행 &amp; 자동 채점)</h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
+            실습 파일 <code>2.py</code>~<code>14.py</code>, <code>gugudan.py</code>, <code>finaltext.txt</code>, <code>python2.csv</code> 전 범위를 아우르는 15문항입니다. Python 3.12 엔진으로 코드를 직접 실행해 <strong>기대 출력 결과(stdout)</strong>와 일치하면 즉시 점수가 반영됩니다. (★ 4점 · ★★ 6점 · ★★★ 8점)
+          </p>
+        </div>
+        <!-- Live Scoreboard Pill -->
+        <div class="bg-slate-950/90 border border-slate-700 rounded-2xl px-5 py-3.5 flex items-center gap-5 shrink-0 shadow-inner">
+          <div class="text-center">
+            <div class="text-[11px] text-slate-400 font-semibold">정답 문항</div>
+            <div class="text-xl font-extrabold text-sky-400 font-mono"><span id="finalSolvedCount">0</span> <span class="text-xs text-slate-400">/ 15</span></div>
+          </div>
+          <div class="h-8 w-px bg-slate-700"></div>
+          <div class="text-center">
+            <div class="text-[11px] text-slate-400 font-semibold">총 점수</div>
+            <div class="text-xl font-extrabold text-amber-400 font-mono"><span id="finalTotalScore">0</span> <span class="text-xs text-slate-400">/ 100</span></div>
+          </div>
+          <button onclick="openConfirmModal('final')" class="ml-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 border border-slate-700 transition">초기화</button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-xs font-bold text-slate-500 mr-1">난이도 필터:</span>
+          <button onclick="setFinalFilter('all')" id="finalFilter_all" class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white">전체 (15)</button>
+          <button onclick="setFinalFilter('4')" id="finalFilter_4" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">★ 4점 (2)</button>
+          <button onclick="setFinalFilter('6')" id="finalFilter_6" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">★★ 6점 (6)</button>
+          <button onclick="setFinalFilter('8')" id="finalFilter_8" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">★★★ 8점 (7)</button>
+          <button onclick="setFinalFilter('unsolved')" id="finalFilter_unsolved" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">미해결만</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleAllFinalSolutions()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">모범답안 전체 펼치기/접기</button>
+        </div>
+      </div>
+
+      <!-- 15 Problems Container -->
+      <div id="finalProblemsContainer" class="space-y-5"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODE 3: ERROR DEBUGGING & CORE SUMMARY NOTES                          -->
+  <!-- ===================================================================== -->
+  <section id="debugModeContainer" class="hidden flex-1 flex-col bg-slate-100">
+    <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-sky-500/30 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+            <i data-lucide="bug" class="w-3.5 h-3.5"></i>
+            <span>실습 코드 오류 디버깅 12선 &amp; 핵심 문법 압축 노트</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">실습 파일(2.py~14.py) 실제 버그 분석 &amp; 시험 직전 핵심 요약</h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
+            업로드된 실습 파일에서 실제로 발견된 <strong>12가지 핵심 오류·함정</strong>(<code>%c</code> TypeError, <code>reverse()</code> 오해, <code>tall</code> 미정의, <code>None</code> 출력, 주민번호 오타, <code>sum += 1</code>, BMI 수식 오류, <code>encoding="utf-8 "</code> 공백 등)의 원인과 수정 코드를 정리하고, 6개 영역 핵심 개념을 압축했습니다.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0 w-full lg:w-auto">
+          <div class="relative flex-1 sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="debugSearchInput" type="text" oninput="renderDebugNotes()" placeholder="버그, 리스트, global, encoding, reverse 검색..." class="w-full pl-9 pr-3 py-2 text-xs bg-slate-800/90 text-white placeholder-slate-400 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Summary KPI Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-extrabold text-sm shrink-0">14개</div>
+          <div>
+            <div class="text-xs font-bold text-slate-900">분석 완료 실습 파일 (2.py ~ 14.py + 데이터)</div>
+            <div class="text-[11px] text-slate-500">3.py와 7.py 중복 확인 · gugudan.py, finaltext.txt, python2.csv 포함</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-extrabold text-sm shrink-0">12건</div>
+          <div>
+            <div class="text-xs font-bold text-slate-900">발견된 핵심 버그 &amp; 개선 포인트</div>
+            <div class="text-[11px] text-slate-500">문법·타입·논리·변수 스코프·인코딩 오류를 원인부터 완벽 해결</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-center gap-3 shadow-sm">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-extrabold text-sm shrink-0">6파트</div>
+          <div>
+            <div class="text-xs font-bold text-slate-900">핵심 문법 영역 압축 정리</div>
+            <div class="text-[11px] text-slate-500">문자열 · 컬렉션 · 제어문 · 함수 · Turtle/Tkinter · 파일/CSV</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="debugNavPills" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+      <!-- Debug & Summary Cards Container -->
+      <div id="debugCardsContainer" class="space-y-6"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODE 4: PRACTICE FILES (txt/csv) & SYNTAX ENCYCLOPEDIA                -->
+  <!-- ===================================================================== -->
+  <section id="referenceModeContainer" class="hidden flex-1 flex-col bg-slate-100">
+    <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-sky-950 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-sky-500/30">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30 mb-2">
+          <i data-lucide="folder-kanban" class="w-3.5 h-3.5"></i>
+          <span>ALL 14 UPLOADED FILES · VIRTUAL FS · PYTHON SYNTAX ENCYCLOPEDIA</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">실습 파일(finaltext.txt · gugudan.py · python2.csv) &amp; 파이썬 핵심 문법 사전</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-3xl leading-relaxed">
+          업로드된 14개 파일(<code>2.py</code>~<code>14.py</code>, <code>gugudan.py</code>, <code>finaltext.txt</code>, <code>python2.csv</code> — 단, <code>3.py</code>와 <code>7.py</code>는 동일 내용 중복)의 커리큘럼 구조와 가상 파일 시스템 데이터를 한눈에 확인합니다.
+        </p>
+      </div>
+
+      <!-- 2-Col Top Grid: File Map & Mutable/Immutable + LEGB -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center gap-2 border-b border-slate-100 pb-2.5">
+            <i data-lucide="git-branch" class="w-4 h-4 text-sky-600"></i>
+            <h3 class="font-bold text-slate-900 text-sm">14개 실습 파일 → 파이썬 개념 연결 지도</h3>
+          </div>
+          <pre class="bg-slate-900 text-sky-300 p-4 rounded-xl text-xs font-mono leading-relaxed overflow-x-auto">2.py  ──▶ 주석 · 숫자형 · 변수 · 이스케이프 · len() · 인덱싱/슬라이싱
+3.py  ──▶ 날짜/날씨 슬라이싱 · % 포매팅 · .format()  (※ 7.py와 동일)
+8.py  ──▶ 문자열 메서드(find/index/join) · 리스트 CRUD/정렬/중첩
+9.py  ──▶ 딕셔너리 · 집합(set) · 불리언 · if/elif/else · while/for
+10.py ──▶ 리스트 컴프리헨션 · input()/split() · 택배비/주민번호/학번
+11.py ──▶ turtle 그래픽 기초 (도형 · 채우기 · goto · 오륜기/캐릭터)
+12.py ──▶ def 함수 · 매개변수/기본값 · return · f-string · global
+13.py ──▶ 구구단 입력 출력 · turtle 무지개 동심원/별 반복 패턴
+14.py ──▶ turtle 함수화 · tkinter GUI · 파일 I/O(txt) · csv.reader 집계
+ ├── gugudan.py     (이중 for문 + f-string 구구단 1~9단)
+ ├── finaltext.txt  (파일 읽기/쓰기 실습용 5줄 텍스트)
+ └── python2.csv    (설문 응답 13명 집계 실습용 CSV)</pre>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center gap-2 border-b border-slate-100 pb-2.5">
+            <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i>
+            <h3 class="font-bold text-slate-900 text-sm">파이썬 자료형(불변 vs 가변) · 연산자 우선순위 · 스코프(LEGB)</h3>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="font-extrabold text-sky-600">불변 (Immutable)</span><p class="text-[11px] text-slate-600 mt-0.5"><code>int, float, str, tuple, bool</code> (값 변경 시 새 객체 생성)</p></div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="font-extrabold text-emerald-600">가변 (Mutable)</span><p class="text-[11px] text-slate-600 mt-0.5"><code>list, dict, set</code> (원본 객체를 제자리에서 수정)</p></div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="font-extrabold text-indigo-600">None 반환 주의</span><p class="text-[11px] text-slate-600 mt-0.5"><code>append/sort/reverse/clear</code>는 원본을 바꾸고 <code>None</code> 반환</p></div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="font-extrabold text-amber-600">연산자 우선순위</span><p class="text-[11px] text-slate-600 mt-0.5"><code>() &gt; ** &gt; *,/,//,% &gt; +,- &gt; 비교 &gt; not &gt; and &gt; or</code></p></div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="font-extrabold text-rose-600">스코프 (LEGB)</span><p class="text-[11px] text-slate-600 mt-0.5">Local → Enclosing → Global → Built-in 순 탐색</p></div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200"><span class="font-extrabold text-purple-600">Truthiness</span><p class="text-[11px] text-slate-600 mt-0.5"><code>0, "", [], {}, None</code>은 거짓(False), 나머지는 참</p></div>
+          </div>
+          <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+            <strong>실무 팁:</strong> 내장 함수 이름(<code>list</code>, <code>sum</code>, <code>str</code>, <code>dict</code>)을 변수명으로 덮어쓰면 이후 해당 내장 함수를 호출할 때 <code>TypeError: 'list' object is not callable</code> 에러가 발생합니다!
+          </p>
+        </div>
+      </div>
+
+      <!-- Practice Data & Files Viewer Grid -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-200 pb-3">
+          <div>
+            <span class="text-xs font-bold text-sky-600 uppercase tracking-wider">VIRTUAL FS FILES (finaltext.txt · gugudan.py · python2.csv)</span>
+            <h3 class="text-lg font-extrabold text-slate-900">실습 데이터 및 보조 파일 전체 내용</h3>
+          </div>
+        </div>
+        <div id="practiceFilesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+      </div>
+
+      <!-- Master Python Quick-Reference Dictionary Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+        <div class="border-b border-slate-200 pb-3">
+          <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">PYTHON 3.12 QUICK REFERENCE DICTIONARY</span>
+          <h3 class="text-lg font-extrabold text-slate-900">파이썬 핵심 문법 빠른 사전 (26선)</h3>
+        </div>
+        <div id="syntaxFullTable" class="overflow-x-auto"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Syntax Reference Modal -->
+  <div id="syntaxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[85vh] shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="book-open" class="w-5 h-5 text-sky-400"></i>
+          <h3 class="font-bold text-base">파이썬 핵심 문법 빠른 사전</h3>
+        </div>
+        <button onclick="closeSyntaxModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="syntaxModalBody" class="p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal (Replaces browser confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400"></i>
+        <h3 id="confirmModalTitle" class="font-bold text-sm">초기화 확인</h3>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="confirmModalDesc" class="text-sm text-slate-700 leading-relaxed"></p>
+        <div class="flex items-center justify-end gap-2">
+          <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">취소</button>
+          <button onclick="executeConfirmAction()" class="px-4 py-2 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition">초기화 실행</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-xl border border-slate-700">
+    <i data-lucide="check-circle" class="w-4 h-4 text-sky-400"></i>
+    <span id="toastMessage">완료되었습니다.</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VIRTUAL FILESYSTEM DATA (finaltext.txt, gugudan.py, python2.csv)
+    // =========================================================================
+    const FINALTEXT_CONTENT = `기말고사 잘 봐야 할텐데
+근데 끝나고 뭐 먹지?
+다음주가 기말고사인데
+잘할수 있을껄?
+배웠는데 설마 못하면 하지마라`;
+
+    const GUGUDAN_CONTENT = `# [gugudan.py] 이중 for문과 f-string으로 구구단 1~9단 전체 출력
+for i in range(1, 10):  # 바깥쪽 루프: 1단부터 9단까지 반복
+    for j in range(1, 10):  # 안쪽 루프: 각 단의 곱하는 수 1~9 반복
+        print(f"{i} x {j} = {i * j}")  # f-string으로 곱셈식과 결과 출력
+    print()  # 한 단이 끝날 때마다 빈 줄을 넣어 가독성 확보`;
+
+    // 13-respondent sample CSV matching 202627033_조성준14.py exact columns & values
+    const PYTHON2_CSV_CONTENT = `타임스탬프,성별,출생연도,통학시간,통학수단,전공,좋아하는 게임
+2026-11-01 10:01,남자,2007,30분 이내,도보,컴퓨터공학과,승리의 여신: 니케
+2026-11-01 10:05,남자,2006,30분 - 1시간,지하철,컴퓨터공학과,승리의 여신: 니케
+2026-11-01 10:12,남자,2007,1시간 - 2시간,지하철,컴퓨터공학과,발로란트
+2026-11-01 10:18,남자,2003,30분 - 1시간,버스,컴퓨터공학과,DarkSoul3
+2026-11-01 10:25,남자,2007,1시간 - 2시간,지하철,컴퓨터공학과,롤
+2026-11-01 10:31,남자,2006,30분 - 1시간,버스,컴퓨터공학과,LOST ARK
+2026-11-01 10:40,남자,2007,2시간 이상,지하철,컴퓨터공학과,forza horizon
+2026-11-01 10:45,여자,2007,30분 이내,도보,컴퓨터공학과,포켓몬
+2026-11-01 10:52,남자,2003,1시간 - 2시간,지하철,컴퓨터공학과,FFXIV ( FINAL FANTASY XIV )
+2026-11-01 11:03,여자,2006,30분 - 1시간,버스,컴퓨터공학과,오리와 눈 먼 숲
+2026-11-01 11:10,남자,2007,30분 이내,기타,컴퓨터공학과,스텔라 소라
+2026-11-01 11:15,여자,2007,1시간 - 2시간,지하철,컴퓨터공학과,쿠키런
+2026-11-01 11:22,남자,2006,30분 - 1시간,도보,컴퓨터공학과,마인크래프트`;
+
+    const VIRTUAL_DATA_SUMMARY = `# === 가상 파일 시스템 (Pyodide FS에 자동 마운트됨) ===
+
+[1] finaltext.txt (원본 5줄 그대로 반영)
+----------------------------------------
+${FINALTEXT_CONTENT}
+
+[2] python2.csv (14.py 스키마에 맞춘 13명 샘플 데이터)
+----------------------------------------
+${PYTHON2_CSV_CONTENT}`;
+
+    // =========================================================================
+    // 2. CURRICULUM DATA (6 Parts, 12 Structured Lessons covering all 14 files)
+    // =========================================================================
+    const CURRICULUM_DATA = [
+      {
+        id: 'part0_overview',
+        group: 'Part 0 · 실습 파일 개요 & 데이터',
+        category: 'core',
+        fileName: '실습파일 총괄 (txt · csv · gugudan)',
+        subBadge: 'ALL 14 FILES · OVERVIEW',
+        title: '14개 실습 파일 전체 구조 · 가상 파일(txt/csv) · gugudan.py f-string 구구단',
+        tags: ['14개 파일 구조', '3.py=7.py 중복', 'gugudan.py', '가상 FS'],
+        examTip: '업로드된 파일 중 3.py와 7.py는 내용이 완전히 동일한 중복 파일이며, python2.csv는 빈 파일이었으므로 14.py의 집계 로직(13명·12개 게임)에 맞춰 13행 샘플을 가상 FS에 자동 구성해 두었습니다.',
+        explanations: [
+          '<strong>전체 흐름:</strong> <code>2.py</code>(기초·슬라이싱) → <code>3.py</code>(포매팅) → <code>8.py</code>(문자열 메서드·리스트) → <code>9.py</code>(딕셔너리·집합·제어문) → <code>10.py</code>(컴프리헨션·입력) → <code>11~13.py</code>(Turtle·함수) → <code>14.py</code>(GUI·파일·CSV).',
+          '<strong>gugudan.py:</strong> 이중 <code>for</code>문과 <code>f"{i} x {j} = {i * j}"</code>를 사용해 1~9단을 깔끔하게 출력하는 표준 예제입니다.',
+          '<strong>브라우저 실행 환경:</strong> Pyodide(Python 3.12)가 내장되어 <code>print()</code>, <code>input()</code>, <code>open()</code>, <code>csv</code>는 물론 <code>turtle</code> 캔버스와 <code>tkinter</code> GUI까지 바로 실행됩니다.'
+        ],
+        pyCode: `# [실습파일 총괄] gugudan.py 핵심(2~3단) + 가상 파일(finaltext.txt) 확인
+for i in range(2, 4):  # 바깥쪽 루프: 2단과 3단만 순회
+    print(f"=== {i}단 ===")  # 현재 단 제목을 f-string으로 출력
+    for j in range(1, 5):  # 안쪽 루프: 각 단의 1~4까지만 곱셈 출력
+        print(f"{i} x {j} = {i * j}")  # 곱셈식과 계산 결과 출력
+
+with open("finaltext.txt", "r", encoding="utf-8") as f:  # 가상 FS의 finaltext.txt를 안전하게 열기
+    lines = f.read().splitlines()  # 줄바꿈을 제거한 줄 단위 리스트로 읽기
+print(f"\n[finaltext.txt] 총 {len(lines)}줄 로드 완료 -> 첫 줄: {lines[0]}")  # 줄 수와 첫 줄 확인`,
+        defaultStdin: '',
+        cheatSheet: [
+          ['2.py ~ 3.py (7.py)', '변수, 숫자 연산, 인덱싱/슬라이싱, % & .format() 포매팅'],
+          ['8.py ~ 9.py', '문자열 메서드, 리스트, 딕셔너리, 집합, if/while/for'],
+          ['10.py ~ 12.py', '리스트 컴프리헨션, input/split, turtle, def/global'],
+          ['13.py ~ 14.py', 'turtle 패턴, tkinter GUI, txt 파일 I/O, csv.reader']
+        ],
+        drills: [
+          {
+            qNum: 'OV-1', lv: '기초',
+            prompt: 'gugudan.py처럼 이중 for문과 f-string을 사용해 5단(1~9)을 출력하라.',
+            stdin: '',
+            code: `for j in range(1, 10):  # 1부터 9까지 반복
+    print(f"5 x {j} = {5 * j}")  # f-string으로 5단 결과 출력`
+          },
+          {
+            qNum: 'OV-2', lv: '표준',
+            prompt: 'finaltext.txt의 모든 줄을 줄 번호(1번부터)와 함께 출력하라.',
+            stdin: '',
+            code: `with open("finaltext.txt", "r", encoding="utf-8") as f:  # UTF-8로 텍스트 파일 열기
+    for idx, line in enumerate(f, start=1):  # 1번부터 줄 번호와 내용을 함께 순회
+        print(f"{idx}: {line.rstrip()}")  # 오른쪽 줄바꿈 제거 후 출력`
+          }
+        ]
+      },
+      {
+        id: 'part1_file2',
+        group: 'Part 1 · 기초 문법 & 문자열',
+        category: 'core',
+        fileName: '202627033_조성준2.py',
+        subBadge: 'PART 1 · 기초 & 슬라이싱',
+        title: '주석 · 숫자형 사칙연산 · 변수 · 이스케이프 · len() · 문자열 연산 · 인덱싱 & 슬라이싱',
+        tags: ['주석(#/\'\'\')', 'int/float', '이스케이프(\\n)', 'len()', '인덱싱/슬라이싱'],
+        examTip: '슬라이싱 a[start:end]에서 끝 인덱스(end)는 결과에 포함되지 않습니다(start 이상 end 미만)! 또한 음수 인덱스 a[-1]은 맨 마지막 문자를 가리킵니다.',
+        explanations: [
+          '<strong>주석 & 연산:</strong> 한 줄 주석은 <code>#</code>, 여러 줄 문자열/주석은 <code>\'\'\' ... \'\'\'</code> 또는 <code>""" ... """</code>. 나눗셈 <code>/</code>는 항상 실수(<code>float</code>)를 반환합니다.',
+          '<strong>이스케이프 문자:</strong> <code>\\n</code>(줄바꿈), <code>\\\'</code>(작은따옴표 문자 자체 출력). 문자열 곱셈 <code>"ㅋ" * 12</code>로 반복 문자열 생성.',
+          '<strong>인덱싱 & 슬라이싱:</strong> <code>a[0]</code>(첫 글자), <code>a[-1]</code>(마지막 글자), <code>a[:4]</code>(처음~3번), <code>a[28:]</code>(28번~끝), <code>a[:]</code>(전체 복사).'
+        ],
+        pyCode: `# [2.py 핵심] 변수, len(), 문자열 연산, 양수/음수 인덱싱과 슬라이싱
+a = "Life is too short, You need Python"  # 실습 예제 문자열 변수에 저장
+print("문자열 길이:", len(a))  # len() 함수로 공백 포함 전체 글자 수(34) 출력
+print("양수/음수 끝글자:", a[33], a[-1])  # 인덱스 33과 -1은 모두 마지막 글자 'n'
+print("단어 You 추출:", a[19:22])  # 인덱스 19, 20, 21만 추출 (22는 미포함)
+print("처음부터 4글자:", a[:4])  # 시작 생략 시 0부터 3번 인덱스까지 'Life' 추출
+print("뒤에서 6글자:", a[-6:])  # 음수 슬라이싱으로 'Python' 추출
+print("문자열 반복:", "홍합 " * 4)  # 문자열에 정수를 곱해 4회 반복 생성`,
+        defaultStdin: '',
+        cheatSheet: [
+          ['# / \'\'\'...\'\'\'', '한 줄 주석 / 여러 줄 문자열(문서화 주석)'],
+          ['16 / 4  vs  16 // 4', '4.0 (실수 나눗셈) vs 4 (정수 몫 나눗셈)'],
+          ['len(s)', '문자열·리스트 등의 길이(개수) 반환'],
+          ['s[start:end]', 'start부터 end-1까지 추출 (end 미포함!)'],
+          ['s[-1] / s[-6:]', '마지막 글자 / 뒤에서 6글자 끝까지']
+        ],
+        drills: [
+          {
+            qNum: 'F2-1', lv: '기초',
+            prompt: 'a = "Life is too short, You need Python"에서 "short"와 "need Python"을 슬라이싱으로 출력하라.',
+            stdin: '',
+            code: `a = "Life is too short, You need Python"  # 대상 문자열 선언
+print(a[12:17])  # 인덱스 12~16에 해당하는 'short' 출력
+print(a[-11:])  # 뒤에서 11번째부터 끝까지 'need Python' 출력`
+          },
+          {
+            qNum: 'F2-2', lv: '표준',
+            prompt: '이스케이프 문자 \\n과 \\\'를 이용해 Ted\'s steakhouse 문장을 두 줄로 출력하라.',
+            stdin: '',
+            code: `msg = 'My favorite is Ted\\'s steakhouse\\n정말 맛있습니다!'  # \\'로 작은따옴표, \\n으로 줄바꿈 표현
+print(msg)  # 이스케이프가 적용된 두 줄 문자열 출력`
+          }
+        ]
+      },
+      {
+        id: 'part1_file3',
+        group: 'Part 1 · 기초 문법 & 문자열',
+        category: 'debug',
+        fileName: '202627033_조성준3.py (7.py 동일)',
+        subBadge: 'PART 1 · 포매팅 & 디버깅',
+        title: '날짜·날씨 슬라이싱 응용 · % 포매팅 · .format() 포매팅 (%c 오류 디버깅 포함)',
+        tags: ['슬라이싱 응용', '%d/%s/%f/%%', '.format()', '키워드 포매팅', '%c 버그'],
+        examTip: '% 포매팅에서 퍼센트 기호(%) 자체를 출력하려면 %%처럼 두 번 써야 합니다. 또한 %c는 정확히 1글자(문자 1개)만 허용하므로 "9월 " 같은 여러 글자 문자열을 넣으면 TypeError가 발생합니다!',
+        explanations: [
+          '<strong>% 포매팅:</strong> <code>%d</code>(정수), <code>%s</code>(문자열 — 모든 타입 자동 변환 가능), <code>%0.2f</code>(소수 둘째 자리 반올림), <code>%12s</code>(오른쪽 정렬 12칸), <code>%-10s</code>(왼쪽 정렬 10칸).',
+          '<strong>.format() 포매팅:</strong> 위치 기반(<code>{0}, {1}</code>), 키워드 기반(<code>{food}, {piece}</code>), 혼합(위치 인자가 반드시 키워드 인자보다 앞에 와야 함).',
+          '<strong>3.py &amp; 7.py 중복 확인:</strong> 두 파일은 단풍 절정 시기 출력까지 완전히 동일한 소스입니다.'
+        ],
+        pitfalls: [
+          {
+            wrong: 'e = "9월 "  # 3글자 문자열\nprint("속리산 %c 8일" % e)  # TypeError: %c requires int or char!',
+            right: 'e = "9월"  # 문자열 변수 선언\nprint("속리산 %s 8일" % e)  # %s는 길이에 관계없이 모든 문자열 출력',
+            desc: '3.py/7.py 원본의 %c는 1글자 전용 서식입니다. 여러 글자 문자열에는 반드시 %s 또는 .format()을 써야 합니다.'
+          }
+        ],
+        pyCode: `# [3.py 핵심] 날씨 문자열 슬라이싱 + % 포매팅 + .format() 포매팅
+p = "20260916맑음28.5"  # 연월일+날씨+기온이 붙어 있는 문자열
+print(f"연:{p[:4]}, 월:{p[4:6]}, 일:{p[6:8]}, 날씨:{p[-6:-4]}, 기온:{p[-4:]}")  # 슬라이싱으로 각 항목 분리
+
+pi = 3.1415926535897  # 원주율 실수 변수
+print("소수 둘째자리: %0.2f / 상위 %d%%" % (pi, 20))  # %0.2f 반올림과 %% 기호 출력
+print("|%10s|%-10s|" % ("안녕", "안녕"))  # 10칸 오른쪽 정렬과 왼쪽 정렬 비교
+
+earth, moon, dis = "지구", "달", 384000  # 다중 변수 할당
+print("{0}와 {1} 사이의 평균 거리는 {d}km입니다.".format(earth, moon, d=dis))  # 위치+키워드 혼합 포매팅`,
+        defaultStdin: '',
+        cheatSheet: [
+          ['%d / %s / %0.2f', '정수 / 문자열 / 소수 2자리 실수'],
+          ['%% (퍼센트 출력)', '% 포매팅 문자열 안에서 % 기호 1개 출력'],
+          ['%10s / %-10s', '전체 10칸 확보 후 오른쪽 정렬 / 왼쪽 정렬'],
+          ['"{0} {name}".format(a, name=b)', '위치 인자 + 키워드 인자 혼합 .format()']
+        ],
+        drills: [
+          {
+            qNum: 'F3-1', lv: '기초',
+            prompt: 'date = "20260917목요일"을 슬라이싱해 "2026/09/17/목요일" 형태로 출력하라.',
+            stdin: '',
+            code: `date = "20260917목요일"  # 날짜와 요일이 합쳐진 문자열
+result = date[0:4] + "/" + date[4:6] + "/" + date[6:8] + "/" + date[-3:]  # 슬라이싱 후 '/'로 결합
+print(result)  # 변환된 날짜 문자열 출력`
+          },
+          {
+            qNum: 'F3-2', lv: '표준',
+            prompt: '.format()의 키워드 인자를 사용해 "강원 설악산 9월 26일"을 출력하라.',
+            stdin: '',
+            code: `month = "9월"  # 월 문자열 변수
+print("{w1} {w2} {0} 26일".format(month, w1="강원", w2="설악산"))  # 위치(0)와 키워드(w1, w2) 혼합 출력`
+          }
+        ]
+      },
+      {
+        id: 'part1_file8a',
+        group: 'Part 1 · 기초 문법 & 문자열',
+        category: 'core',
+        fileName: '202627033_조성준8.py (Part A)',
+        subBadge: 'PART 1 · 문자열 메서드',
+        title: '문자열 메서드 완전 정복: count · index vs find · 연속 탐색 · upper · join · lstrip/rstrip',
+        tags: ['count()', 'index() vs find()', '연속 find', 'upper()', 'join()', 'lstrip/rstrip'],
+        examTip: '찾는 문자가 없을 때 index()는 ValueError로 프로그램을 멈추고, find()는 -1을 반환하며 계속 실행됩니다! 두 번째 등장 위치를 찾으려면 a.find("o", first + 1)처럼 시작 인덱스를 넘겨줍니다.',
+        explanations: [
+          '<strong>index() vs find():</strong> 반드시 값이 있어야 할 때는 <code>index()</code>, 없어도 프로그램이 멈추면 안 될 때는 <code>find()</code>를 사용합니다.',
+          '<strong>구분자 결합 join():</strong> <code>"!".join("abc")</code> → <code>"a!b!c"</code>처럼 앞의 문자열을 사이사이에 끼워 넣습니다.',
+          '<strong>공백 제거:</strong> <code>lstrip()</code>(왼쪽 공백 제거), <code>rstrip()</code>(오른쪽 공백 제거), <code>strip()</code>(양쪽 모두 제거). 원본 문자열은 불변이므로 새 문자열을 반환합니다.'
+        ],
+        pyCode: `# [8.py Part A] 문자열 탐색(find/index), 개수(count), 대문자(upper), 결합(join), 공백제거
+a = "You're my soda pop. My little soda pop."  # 실습 대상 문자열
+print("'d'의 개수:", a.count("d"))  # count()로 문자 'd'가 몇 번 등장하는지 계산
+print("없는 문자 find('x'):", a.find("x"))  # 없는 문자 탐색 시 오류 없이 -1 반환
+
+first = a.find("o")  # 첫 번째 'o'의 인덱스 탐색 (1)
+second = a.find("o", first + 1)  # 첫 번째 위치 다음부터 두 번째 'o' 탐색 (11)
+third = a.find("o", second + 1)  # 두 번째 위치 다음부터 세 번째 'o' 탐색 (16)
+print("첫/둘/셋 'o' 위치:", first, second, third)  # 연속 탐색 결과 출력
+
+coke = "   코카콜라 맛있다   "  # 양쪽에 공백 3칸씩 있는 문자열
+print("원본 길이:", len(coke), "/ lstrip:", len(coke.lstrip()), "/ rstrip:", len(coke.rstrip()))  # 공백 제거 전후 길이 비교
+print("join 결과:", "-".join("PYTHON"))  # 각 글자 사이에 '-' 삽입`,
+        defaultStdin: '',
+        cheatSheet: [
+          ['s.count("a")', '문자열 내 "a"의 등장 횟수 반환'],
+          ['s.find("x") vs s.index("x")', '없으면 -1 반환 vs ValueError 발생'],
+          ['s.find("o", pos)', 'pos 인덱스부터 시작해 다음 "o" 위치 탐색'],
+          ['"!".join(s)', '문자열/리스트 요소 사이사이에 "!" 삽입'],
+          ['s.lstrip() / rstrip() / strip()', '왼쪽 / 오른쪽 / 양쪽 공백 제거']
+        ],
+        drills: [
+          {
+            qNum: 'F8A-1', lv: '기초',
+            prompt: 'golden = "I was A ghost, I was alone."을 모두 대문자로 바꾸고 "A"의 개수를 세어 출력하라.',
+            stdin: '',
+            code: `golden = "I was A ghost, I was alone."  # 대상 문자열
+up = golden.upper()  # 모든 영문자를 대문자로 변환
+print(up)  # 변환된 대문자 문자열 출력
+print("'A' 개수:", up.count("A"))  # 대문자 문자열에서 'A'의 개수 출력`
+          }
+        ]
+      },
+      {
+        id: 'part2_file8b',
+        group: 'Part 2 · 컬렉션 자료형',
+        category: 'debug',
+        fileName: '202627033_조성준8.py (Part B)',
+        subBadge: 'PART 2 · 리스트 & 정렬 함정',
+        title: '리스트 중첩 인덱싱 · 수정/del · append vs extend · sort vs reverse 함정 · insert/remove/pop',
+        tags: ['중첩 리스트', 'append vs extend', 'sort vs reverse', 'pop/remove', 'list 섀도잉'],
+        examTip: '8.py 원본에 "# 내림차순" 주석과 함께 num.reverse()가 쓰여 있지만, reverse()는 정렬이 아니라 현재 순서를 단순히 거꾸로 뒤집을 뿐입니다! 진짜 내림차순 정렬은 num.sort(reverse=True)입니다.',
+        explanations: [
+          '<strong>중첩 리스트 인덱싱:</strong> <code>t = [1, 2, [\'a\', \'b\', [\'오뚜기\', \'오징어\']]]</code>에서 <code>\'오징어\'</code>는 <code>t[2][2][1]</code> 또는 <code>t[-1][-1][-1]</code>.',
+          '<strong>append() vs extend():</strong> <code>append([5, 6])</code>는 리스트 자체를 1개 요소로 중첩 추가, <code>extend([5, 6])</code>는 요소들을 풀어서 평탄하게 확장합니다.',
+          '<strong>remove() vs pop():</strong> <code>remove(값)</code>은 첫 번째 일치 값을 삭제(반환값 None), <code>pop(인덱스)</code>은 해당 위치(생략 시 맨 끝) 요소를 꺼내어 반환하면서 삭제합니다.'
+        ],
+        pitfalls: [
+          {
+            wrong: 'num = [21, 2, 17, 24, 8]  # 정렬되지 않은 리스트\nnum.reverse()  # [8, 24, 17, 2, 21] -> 단순 역순일 뿐 내림차순 아님!',
+            right: 'num = [21, 2, 17, 24, 8]  # 정렬되지 않은 리스트\nnum.sort(reverse=True)  # [24, 21, 17, 8, 2] -> 진짜 내림차순 정렬!',
+            desc: '8.py의 가장 흔한 시험 함정입니다. reverse()는 정렬 기능이 없고 순서를 반전만 시킵니다.'
+          },
+          {
+            wrong: 'list = [1, 2, 3, 4]  # 내장 함수 list를 변수명으로 덮어씀!\n# 이후 list(range(5)) 호출 시 TypeError 발생!',
+            right: 'nums = [1, 2, 3, 4]  # 내장 함수명을 피한 변수명 사용\nprint(list(range(5)))  # 내장 list() 함수 정상 작동',
+            desc: '8.py 원본의 list = [1, 2, 3, 4]처럼 내장 함수명을 변수로 쓰면 이후 형변환이 불가능해집니다.'
+          }
+        ],
+        pyCode: `# [8.py Part B] 중첩 리스트, append vs extend, sort(reverse=True), pop/remove
+t = [1, 2, ['a', 'b', ['오뚜기', '오징어']]]  # 3중 중첩 리스트 생성
+print("중첩 인덱싱:", t[2][2][1], t[-1][-1][-1])  # 양수/음수 인덱스로 '오징어' 추출
+
+num = [21, 2, 17, 24, 8]  # 정렬 테스트용 숫자 리스트
+num.sort()  # 원본 리스트를 오름차순으로 정렬
+print("오름차순:", num)  # [2, 8, 17, 21, 24] 출력
+num.sort(reverse=True)  # 원본 리스트를 내림차순으로 정렬
+print("내림차순:", num)  # [24, 21, 17, 8, 2] 출력
+
+food = ['소', '돼지', '양']  # 음식 리스트 생성
+food.extend(['닭', '오리'])  # extend()로 요소를 풀어서 추가
+food.append(['비둘기', '오리'])  # append()로 리스트 자체를 1개 요소로 추가
+print("extend+append:", food)  # 두 메서드의 구조 차이 확인
+print("pop() 꺼낸 값:", food.pop(), "/ 남은 리스트:", food)  # 맨 끝 요소 꺼내기`,
+        defaultStdin: '',
+        cheatSheet: [
+          ['a.append(x) / a.extend(iter)', 'x를 통째로 1개 추가 / iter의 요소를 풀어서 확장'],
+          ['a.sort() / a.sort(reverse=True)', '원본 오름차순 정렬 / 원본 내림차순 정렬'],
+          ['a.reverse()', '정렬 없이 현재 순서만 거꾸로 뒤집기'],
+          ['a.insert(i, x)', '인덱스 i 위치에 x 삽입'],
+          ['a.remove(x) / a.pop(i)', '첫 번째 값 x 삭제 / i번 요소 반환 후 삭제']
+        ],
+        drills: [
+          {
+            qNum: 'F8B-1', lv: '표준',
+            prompt: 'animal = ["강아지", "고양이", "토끼"]에서 맨 앞에 "물고기"를 삽입하고, 마지막 요소를 pop()으로 꺼내 출력하라.',
+            stdin: '',
+            code: `animal = ["강아지", "고양이", "토끼"]  # 초기 동물 리스트
+animal.insert(0, "물고기")  # 0번 인덱스에 '물고기' 삽입
+last = animal.pop()  # 맨 끝 요소('토끼')를 꺼내어 변수에 저장
+print("꺼낸 값:", last, "/ 남은 리스트:", animal)  # 결과 출력`
+          }
+        ]
+      },
+      {
+        id: 'part2_file9a',
+        group: 'Part 2 · 컬렉션 자료형',
+        category: 'core',
+        fileName: '202627033_조성준9.py (Part A)',
+        subBadge: 'PART 2 · 딕셔너리·집합·불리언',
+        title: '딕셔너리(keys/values/items/get/in) · 집합(set 교/합/차집합) · 불리언 & type() & 비교연산자',
+        tags: ['dict CRUD', 'get() 안전조회', 'set(& | -)', 'bool/type()', 'list.clear()'],
+        examTip: '딕셔너리에서 없는 키를 d["없는키"]로 조회하면 KeyError가 나지만, d.get("없는키", "기본값")은 에러 없이 None(또는 기본값)을 반환합니다. 또한 in 연산자는 딕셔너리의 키(Key) 존재 여부를 검사합니다!',
+        explanations: [
+          '<strong>딕셔너리 (dict):</strong> <code>{key: value}</code> 쌍으로 저장. <code>pair["양꼬치"] = "칭따오"</code>로 추가·수정, <code>del pair["짜장면"]</code>으로 삭제.',
+          '<strong>집합 (set):</strong> 중복을 자동 제거하며 순서가 없습니다. <code>add(1개)</code>, <code>update([여러개])</code>, <code>remove(값)</code>, 교집합(<code>&amp;</code>), 합집합(<code>|</code>), 차집합(<code>-</code>).',
+          '<strong>불리언 &amp; type():</strong> <code>True</code>/<code>False</code>는 첫 글자 대문자. 비교 연산자(<code>==, !=, &lt;, &gt;=</code>)의 결과는 항상 <code>bool</code> 타입입니다.'
+        ],
+        pyCode: `# [9.py Part A] 딕셔너리 메서드, 집합 연산(&, |, -), type()과 비교 연산자
+pair = {"짜장면": "탕수육", "떡볶이": "튀김", "치킨": "맥주"}  # 음식 궁합 딕셔너리 생성
+pair["양꼬치"] = "칭따오"  # 새로운 키-값 쌍 추가
+del pair["짜장면"]  # 특정 키-값 쌍 삭제
+print("keys:", list(pair.keys()))  # 모든 키 목록 출력
+print("get 안전조회:", pair.get("치킨"), "/", pair.get("피자", "없음"))  # 없는 키도 안전하게 조회
+print("'치킨' in pair:", "치킨" in pair)  # 키 존재 여부(True/False) 확인
+
+ramen_a = set(["짜파게티", "짜파구리", "너구리"])  # 첫 번째 라면 집합
+ramen_b = set(["신라면", "너구리", "진라면"])  # 두 번째 라면 집합
+print("교집합(&):", ramen_a & ramen_b)  # 양쪽 모두에 있는 '너구리'
+print("합집합(|):", sorted(ramen_a | ramen_b))  # 중복 제거된 전체 합집합
+print("차집합(-):", sorted(ramen_a - ramen_b))  # A에만 있는 요소
+print("타입 확인:", type(True), type((1, 2)), 2 + 3 < 4)  # bool, tuple, 비교 결과 출력`,
+        defaultStdin: '',
+        cheatSheet: [
+          ['d.keys() / values() / items()', '키 / 값 / (키, 값) 쌍 뷰 객체 반환'],
+          ['d.get(k, default)', '키가 없어도 KeyError 없이 default 반환'],
+          ['k in d', '딕셔너리에 키 k가 존재하는지 bool 반환'],
+          ['s.add(x) / s.update([x, y])', '집합에 1개 추가 / 여러 개 한꺼번에 추가'],
+          ['a & b / a | b / a - b', '교집합 / 합집합 / 차집합']
+        ],
+        drills: [
+          {
+            qNum: 'F9A-1', lv: '표준',
+            prompt: 'menu = {"한식": ["된장찌개", "비빔밥"], "중식": ["마라탕"]}에서 "중식" 값을 ["짜장면", "짬뽕"]으로 수정하고 items()를 출력하라.',
+            stdin: '',
+            code: `menu = {"한식": ["된장찌개", "비빔밥"], "중식": ["마라탕"]}  # 중첩 리스트 값을 가진 딕셔너리
+menu["중식"] = ["짜장면", "짬뽕"]  # 기존 키 '중식'의 값을 새 리스트로 수정
+for k, v in menu.items():  # items()로 키와 값을 동시에 순회
+    print(f"{k}: {v}")  # 카테고리와 메뉴 리스트 출력`
+          }
+        ]
+      },
+      {
+        id: 'part3_file9b',
+        group: 'Part 3 · 제어문 & 입출력',
+        category: 'debug',
+        fileName: '202627033_조성준9.py (Part B)',
+        subBadge: 'PART 3 · 조건문·반복문·디버깅',
+        title: 'if/elif/else · 삼항 연산자 · while & for & range() · 9.py 4대 버그(tall/else/append/sum) 분석',
+        tags: ['if/elif/else', '삼항 연산자', 'while/for/range', '중첩 if 버그', 'append() None'],
+        examTip: '9.py에는 시험에 나오기 딱 좋은 4가지 버그가 숨어 있습니다: ① tall 정의 전 사용(NameError), ② 중첩 if에서 else 누락으로 두 문장 동시 출력, ③ print(cart.append(...))가 None 출력, ④ sum = sum + 1 초기화 누락!',
+        explanations: [
+          '<strong>조건부 표현식 (삼항 연산자):</strong> <code>값_참 if 조건 else 값_거짓</code> 한 줄로 분기 결과를 변수에 대입합니다.',
+          '<strong>중첩 if vs elif:</strong> 서로 배타적인 구간(100만 이상 / 10만 이상 / 그 외)은 <code>if - elif - else</code>로 작성해야 중복 실행을 막을 수 있습니다.',
+          '<strong>range(start, stop):</strong> <code>range(1, 10)</code>은 1부터 9까지 생성합니다(stop 미포함). <code>while True:</code> 무한루프는 반드시 <code>break</code> 탈출 조건이 필요합니다.'
+        ],
+        pitfalls: [
+          {
+            wrong: 'if subscriber >= 1000000:\n    print("골드")\nelse:\n    if subscriber >= 100000:\n        print("실버")\n    print("신청 불가")  # 99만일 때 실버 + 신청불가 둘 다 출력!',
+            right: 'if subscriber >= 1000000:  # 100만 이상\n    print("골드")\nelif subscriber >= 100000:  # 10만 이상 100만 미만\n    print("실버")\nelse:  # 10만 미만\n    print("신청 불가")',
+            desc: '9.py 원본의 중첩 if에서 else가 빠져 있어 990,000 구독자에게 실버와 신청 불가가 동시에 출력됩니다.'
+          },
+          {
+            wrong: 'cart = ["milk"]\nprint(cart.append("avocado"))  # None 출력!\nfor i in range(1, 10): sum = sum + 1  # sum 미초기화 오류!',
+            right: 'cart = ["milk"]  # 장바구니 리스트\ncart.append("avocado")  # 먼저 추가(반환값 None)\nprint(cart)  # 수정된 리스트 출력\ntotal = 0  # 합계 변수 0으로 초기화\nfor i in range(1, 11): total += i  # 1~10 누적합',
+            desc: 'append()는 원본을 수정하고 None을 반환합니다. 또한 내장 함수명 sum 대신 total을 쓰고 0으로 초기화해야 합니다.'
+          }
+        ],
+        pyCode: `# [9.py Part B] if/elif/else 학점 판별, 삼항 연산자, while/for/range()
+tall = 174  # 변수는 반드시 사용하기 전에 먼저 선언
+worldcup = "입장하세요" if tall >= 130 else "입장할 수 없습니다."  # 조건부 표현식(삼항 연산자)
+print(f"키 {tall}cm -> {worldcup}")  # 삼항 연산자 결과 출력
+
+gpa = int(input("점수를 입력하세요: "))  # 표준 입력에서 문자열을 받아 정수로 변환
+if gpa >= 95:  # 95점 이상
+    grade = "A+"
+elif gpa >= 90:  # 90점 이상 95점 미만
+    grade = "A"
+elif gpa >= 80:  # 80점 이상 90점 미만
+    grade = "B"
+elif gpa >= 60:  # 60점 이상 80점 미만
+    grade = "C"
+else:  # 60점 미만
+    grade = "F"
+print(f"입력 점수 {gpa}점 -> 학점: {grade}")  # 최종 학점 출력
+
+total = 0  # 누적 합계 변수 0으로 초기화 (내장함수 sum 섀도잉 방지)
+for i in range(1, 11):  # 1부터 10까지 순회
+    total += i  # i 값을 total에 누적
+print("1~10 합계:", total)  # 55 출력`,
+        defaultStdin: '92',
+        cheatSheet: [
+          ['a if cond else b', '조건이 참이면 a, 거짓이면 b 반환 (삼항 연산자)'],
+          ['if / elif / else', '위에서부터 첫 번째 참인 분기 1개만 실행'],
+          ['range(start, stop, step)', 'start부터 stop-1까지 step 간격 정수 생성'],
+          ['while 조건:', '조건이 참인 동안 반복 (탈출 조건 필수)']
+        ],
+        drills: [
+          {
+            qNum: 'F9B-1', lv: '표준',
+            prompt: 'while문을 사용해 1부터 5까지 출력하고, 총합을 구해 출력하라.',
+            stdin: '',
+            code: `n = 1  # 시작 숫자 1로 초기화
+total = 0  # 합계 변수 0으로 초기화
+while n <= 5:  # n이 5 이하인 동안 반복
+    print(n)  # 현재 숫자 출력
+    total += n  # 합계에 누적
+    n += 1  # 무한루프 방지를 위해 n을 1 증가
+print("합계:", total)  # 최종 합계 15 출력`
+          }
+        ]
+      },
+      {
+        id: 'part3_file10',
+        group: 'Part 3 · 제어문 & 입출력',
+        category: 'debug',
+        fileName: '202627033_조성준10.py',
+        subBadge: 'PART 3 · 컴프리헨션 & input/split',
+        title: '리스트 컴프리헨션 · input() 형변환 · .split() 언패킹 · 주민번호 오타 디버깅 · 학번 딕셔너리',
+        tags: ['리스트 컴프리헨션', 'input()/int()', '.split() 언패킹', '주민번호 오타', 'dict 매핑'],
+        examTip: 'input()은 숫자를 입력해도 항상 문자열(str)을 반환하므로 사칙연산 전 int()나 float()로 변환해야 합니다. 10.py의 주민번호 성별 판별에서 elif b[0] == "2" or b[0] == "4" 분기에 "남자군요"라고 적힌 복사-붙여넣기 오타를 꼭 주의하세요!',
+        explanations: [
+          '<strong>리스트 컴프리헨션:</strong> <code>[num + 20 for num in a]</code>처럼 <code>for</code>문과 <code>append()</code>를 한 줄로 간결하게 작성합니다.',
+          '<strong>.split() 언패킹:</strong> <code>a, b = input().split()</code>(공백 기준 분리), <code>front, back = input().split("-")</code>(하이픈 기준 분리).',
+          '<strong>학번 학과 매핑 리팩토링:</strong> 10.py 하단의 6개 <code>if/elif</code> 대신 딕셔너리 <code>depa.get(code, "미등록 학과")</code>를 쓰면 코드가 훨씬 깔끔해집니다.'
+        ],
+        pitfalls: [
+          {
+            wrong: 'if b[0] == "1" or b[0] == "3":\n    print("당신은 남자군요.")\nelif b[0] == "2" or b[0] == "4":\n    print("당신은 남자군요.")  # 오타! 여자여야 함',
+            right: 'if b[0] in ("1", "3"):  # 1, 3이면 남성\n    print("당신은 남자군요.")\nelif b[0] in ("2", "4"):  # 2, 4이면 여성\n    print("당신은 여자군요.")',
+            desc: '10.py 원본에서 복사-붙여넣기 실수로 여성 분기에도 "남자군요"가 출력됩니다. in 튜플로 쓰면 가독성도 좋아집니다.'
+          }
+        ],
+        pyCode: `# [10.py 핵심] 리스트 컴프리헨션 + split('-') 주민번호(더미) + 학번 딕셔너리
+a = [55, 42, 76, 69, 23]  # 원본 점수 리스트
+plus20 = [num + 20 for num in a]  # 리스트 컴프리헨션으로 각 요소에 20 더하기
+print("컴프리헨션 결과:", plus20)  # [75, 62, 96, 89, 43] 출력
+
+front, back = input("주민번호 입력(예: 020515-3123456): ").split("-")  # 하이픈 기준으로 앞/뒤 분리
+gender = "남자" if back[0] in ("1", "3") else "여자" if back[0] in ("2", "4") else "오류"  # 성별 판별
+birth_year = int(front[0:2]) + (1900 if back[0] in ("1", "2") else 2000)  # 출생연도 4자리 계산
+age_2026 = 2026 - birth_year + 1  # 2026년 기준 한국 나이 계산
+print(f"성별: {gender}, 출생연도: {birth_year}년, 2026년 나이: {age_2026}세")  # 결과 출력
+
+depa = {"27": "컴퓨터공학과", "20": "애니메이션과", "30": "경영학과"}  # 학과 코드 딕셔너리
+student_id = "202627033"  # 예시 학번
+print("소속 학과:", depa.get(student_id[4:6], "기타 학과"))  # 슬라이싱(4:6 -> '27')으로 학과 조회`,
+        defaultStdin: '020515-3123456',
+        cheatSheet: [
+          ['[expr for x in iter]', '리스트 컴프리헨션 (반복 생성 축약)'],
+          ['int(input("안내"))', '문자열 입력을 즉시 정수로 형변환'],
+          ['a, b = s.split("-")', '특정 구분자로 잘라 두 변수에 언패킹'],
+          ['depa.get(code, "기타")', '긴 if-elif 분기를 딕셔너리로 깔끔하게 대체']
+        ],
+        drills: [
+          {
+            qNum: 'F10-1', lv: '기초',
+            prompt: '리스트 컴프리헨션으로 range(2, 12)의 각 숫자에 8을 곱한 리스트를 출력하라.',
+            stdin: '',
+            code: `result = [num * 8 for num in range(2, 12)]  # 2~11 각각에 8을 곱해 리스트 생성
+print(result)  # [16, 24, ..., 88] 출력`
+          },
+          {
+            qNum: 'F10-2', lv: '표준',
+            prompt: '무게(g)를 입력받아 100g당 500원 기준으로 배송비를 정수 출력하라. (입력 예: 350)',
+            stdin: '350',
+            code: `weight = int(input("무게(g): "))  # 무게를 정수로 입력받기
+fee = int((weight / 100) * 500)  # 100g당 500원 계산 후 정수 변환
+print(f"배송비는 {fee}원 입니다.")  # 계산된 배송비 출력`
+          }
+        ]
+      },
+      {
+        id: 'part4_file12',
+        group: 'Part 4 · 함수 & 스코프',
+        category: 'debug',
+        fileName: '202627033_조성준12.py',
+        subBadge: 'PART 4 · 함수·global·3대 버그',
+        title: 'def 함수 정의 · 매개변수/기본값 · return · 지역 vs global 전역변수 · 12.py 3대 버그 수정',
+        tags: ['def/return', '기본값 매개변수', 'global 스코프', 'get_sum 버그', 'BMI 3대 버그'],
+        examTip: '함수 안에서 전역변수를 "읽기"만 할 때는 global이 필요 없지만, 값을 "수정(재할당)"하려면 반드시 global 변수명을 선언하거나 return으로 값을 돌려받아야 합니다(실무에서는 return 방식 권장!).',
+        explanations: [
+          '<strong>함수 구조:</strong> <code>def 함수명(매개변수=기본값):</code>. <code>return</code>을 만나면 즉시 값을 반환하고 함수를 종료(조기 return 패턴).',
+          '<strong>12.py 주요 버그 3선:</strong> ① <code>get_sum</code>에서 <code>sum += 1</code>(개수만 셈) → <code>total += i</code>로 수정, ② <code>print_hello()</code> 호출 시 인자 누락, ③ <code>calc_bmi</code>의 수식(<code>weight / ((tall/100) ** 2)</code>)과 <code>.format()</code> 플레이스홀더 누락 수정.'
+        ],
+        pitfalls: [
+          {
+            wrong: 'def get_sum(start, end):\n    sum = 0\n    for i in range(start, end+1):\n        sum += 1  # i가 아니라 1을 더함! (1~10이 10 나옴)',
+            right: 'def get_sum(start, end):  # 구간 합계 함수\n    total = 0  # 합계 변수 초기화\n    for i in range(start, end + 1):  # start~end 순회\n        total += i  # 매 반복의 숫자 i를 누적!\n    return total  # 1~10이면 55 반환',
+            desc: '12.py 원본에서 sum += 1로 작성해 합계가 아니라 반복 횟수가 계산되는 논리 오류입니다.'
+          },
+          {
+            wrong: 'bmi = weight/tall*(100)/(tall*100)  # 단위 환산 오류!\nprint("당신의 BMI는".format(bmi,".2f"))  # {} 없음!',
+            right: 'bmi = weight / ((tall / 100) ** 2)  # 체중(kg) / 키(m)^2\nprint(f"당신의 BMI는 {bmi:.2f}입니다.")  # f-string 소수 2자리',
+            desc: '12.py 원본의 BMI 수식은 cm->m 변환이 잘못되어 있고, format 문자열에 {} 플레이스홀더도 빠져 있습니다.'
+          }
+        ],
+        pyCode: `# [12.py 핵심 & 디버깅 완료] 구간 합계, BMI 계산기, 기본값 매개변수
+def get_sum(start, end):  # start부터 end까지의 정수 합을 구하는 함수
+    total = 0  # 누적 합계 변수 초기화
+    for i in range(start, end + 1):  # start 이상 end 이하 반복
+        total += i  # 현재 숫자 i를 누적 (원본 sum += 1 버그 수정)
+    return total  # 계산된 합계 반환
+
+def calc_bmi(weight, tall_cm):  # 체중(kg)과 키(cm)로 BMI와 판정을 반환하는 함수
+    height_m = tall_cm / 100  # cm 단위를 m 단위로 변환
+    bmi = weight / (height_m ** 2)  # 표준 BMI 공식 적용
+    if bmi <= 18.5:  # 18.5 이하 저체중
+        status = "저체중"
+    elif bmi <= 23:  # 23 이하 정상
+        status = "정상"
+    elif bmi <= 25:  # 25 이하 과체중
+        status = "과체중"
+    else:  # 25 초과 비만
+        status = "비만"
+    return bmi, status  # BMI 수치와 판정 문자열을 튜플로 반환
+
+def hi(name, hello="헬로우"):  # 기본값 매개변수를 가진 인사 함수
+    print(f"안녕 {name}, {hello}")  # f-string으로 인사 출력
+
+print("1~10 합계:", get_sum(1, 10))  # 55 출력
+bmi_val, bmi_msg = calc_bmi(70, 175)  # 수정된 BMI 함수 호출
+print(f"BMI: {bmi_val:.2f} ({bmi_msg})")  # 소수 둘째 자리까지 출력
+hi("보노보노야", "좋은 아침")  # 인자 2개 전달
+hi("보노보노야")  # 두 번째 인자 생략 시 기본값 '헬로우' 사용`,
+        defaultStdin: '',
+        cheatSheet: [
+          ['def func(a, b=10):', '함수 정의 및 기본값 매개변수(뒤쪽 배치 필수)'],
+          ['return 값', '호출자에게 결과 반환 후 함수 즉시 종료'],
+          ['global x', '함수 내부에서 전역변수 x를 직접 수정할 때 선언'],
+          ['f"{val:.2f}"', 'f-string에서 실수를 소수 둘째 자리로 포맷팅']
+        ],
+        drills: [
+          {
+            qNum: 'F12-1', lv: '표준',
+            prompt: '정수를 받아 짝수면 "짝수", 홀수면 "홀수"를 조기 return으로 반환하는 judge(num) 함수를 작성하라.',
+            stdin: '',
+            code: `def judge(num):  # 짝수/홀수 판별 함수
+    if num % 2 == 0:  # 2로 나눈 나머지가 0이면
+        return "짝수"  # 즉시 '짝수' 반환 후 종료
+    return "홀수"  # 위 조건이 거짓이면 '홀수' 반환
+
+print(judge(10), judge(7))  # 짝수 홀수 출력`
+          }
+        ]
+      },
+      {
+        id: 'part5_file11_13',
+        group: 'Part 5 · 그래픽 & GUI',
+        category: 'core',
+        fileName: '202627033_조성준11.py & 13.py',
+        subBadge: 'PART 5 · TURTLE 캔버스',
+        title: 'Turtle 그래픽 기초 · 다각형 외각(360/n) · 별(144도) · 채우기 · 오륜기/스마일/무지개 패턴',
+        tags: ['turtle 캔버스', '외각 360/n', 'begin/end_fill', 'penup/goto', '루프변수 충돌'],
+        examTip: '정n각형을 그릴 때 회전 각도는 항상 외각인 360 / n 입니다! 별(5각별)은 144도 회전합니다. 또한 13.py의 이중 for문에서 바깥과 안쪽 루프 변수를 모두 i로 쓰면 안쪽 루프가 바깥 i를 덮어쓰므로 j로 구분해야 합니다.',
+        explanations: [
+          '<strong>이동 &amp; 회전:</strong> <code>forward(거리)</code>, <code>left(각도)</code>, <code>right(각도)</code>, <code>circle(반지름, 각도)</code>.',
+          '<strong>펜 제어 &amp; 좌표 이동:</strong> 선을 긋지 않고 이동할 때는 <code>penup()</code> → <code>goto(x, y)</code> → <code>pendown()</code> 순서로 사용합니다.',
+          '<strong>브라우저 캔버스 지원:</strong> 이 워크북에는 HTML5 Canvas 기반 <code>turtle</code> 엔진이 내장되어 있어 코드를 실행하면 오른쪽 콘솔에 그림이 실시간으로 그려집니다!'
+        ],
+        pitfalls: [
+          {
+            wrong: 'for i in range(100):  # 바깥 루프 변수 i\n    for i in range(5):  # 안쪽 루프도 i 사용 -> 변수 충돌!\n        turtle.left(144)',
+            right: 'for i in range(12):  # 바깥 루프 변수 i\n    for j in range(5):  # 안쪽 루프는 다른 변수 j 사용!\n        turtle.left(144)',
+            desc: '13.py 원본에서 중첩 for문에 같은 변수명 i를 사용했습니다. 항상 i, j처럼 다른 변수명을 써야 안전합니다.'
+          }
+        ],
+        pyCode: `# [11.py & 13.py 핵심] Turtle 무지개 꽃 패턴 + 중앙 별 (브라우저 캔버스 실시간 실행!)
+import turtle  # 내장 HTML5 캔버스 Turtle 모듈 불러오기
+
+turtle.bgcolor("black")  # 캔버스 배경색을 검은색으로 설정
+turtle.speed(0)  # 그리기 속도 최대로 설정
+turtle.pensize(2)  # 선 두께를 2픽셀로 설정
+
+colors = ["red", "orange", "yellow", "green", "skyblue", "violet"]  # 무지개 6색 리스트
+for i in range(18):  # 18번 회전하며 원 패턴 그리기
+    turtle.color(colors[i % len(colors)])  # 인덱스를 나머지 연산해 색상 순환
+    turtle.circle(75)  # 반지름 75의 원 그리기
+    turtle.left(20)  # 20도씩 회전 (18 * 20 = 360도 완성)
+
+turtle.penup()  # 이동 시 선이 그려지지 않도록 펜 들기
+turtle.goto(-35, 10)  # 별을 그릴 중앙 근처 좌표로 이동
+turtle.pendown()  # 다시 선을 그리기 위해 펜 내리기
+turtle.color("gold")  # 별 테두리 색상 설정
+turtle.fillcolor("yellow")  # 별 내부 채우기 색상 설정
+turtle.begin_fill()  # 색 채우기 시작
+for j in range(5):  # 5각별 그리기 (내부 루프 변수 j로 충돌 방지)
+    turtle.forward(70)  # 70픽셀 전진
+    turtle.right(144)  # 144도 오른쪽 회전
+turtle.end_fill()  # 색 채우기 종료
+turtle.hideturtle()  # 완성 후 거북이 커서 숨기기
+print("무지개 패턴과 황금 별 그리기 완료!")  # 콘솔 완료 메시지 출력`,
+        defaultStdin: '',
+        cheatSheet: [
+          ['forward(d) / left(deg)', 'd픽셀 전진 / 왼쪽으로 deg도 회전'],
+          ['circle(r, extent=360)', '반지름 r인 원(또는 호) 그리기'],
+          ['penup() / goto(x,y) / pendown()', '선 없이 (x, y) 좌표로 순간 이동'],
+          ['begin_fill() ... end_fill()', '닫힌 도형 내부를 fillcolor로 채우기']
+        ],
+        drills: [
+          {
+            qNum: 'F11-1', lv: '표준',
+            prompt: '11.py 문제 2(오륜기 5개 원)를 브라우저 Turtle 캔버스에 그려보라.',
+            stdin: '',
+            code: `import turtle  # Turtle 모듈 불러오기
+turtle.speed(0)  # 최고 속도 설정
+turtle.pensize(4)  # 오륜기 선 두께 설정
+rings = [(-110, 0, "blue"), (0, 0, "black"), (110, 0, "red"), (-55, -50, "gold"), (55, -50, "green")]  # 5개 원의 (x, y, 색) 목록
+for x, y, c in rings:  # 각 원의 좌표와 색상을 순회
+    turtle.penup()  # 펜 들기
+    turtle.goto(x, y)  # 해당 원의 시작 좌표로 이동
+    turtle.pendown()  # 펜 내리기
+    turtle.color(c)  # 원 색상 지정
+    turtle.circle(45)  # 반지름 45 원 그리기
+turtle.hideturtle()  # 커서 숨기기
+print("오륜기 그리기 완료!")  # 완료 메시지 출력`
+          }
+        ]
+      },
+      {
+        id: 'part5_file14a',
+        group: 'Part 5 · 그래픽 & GUI',
+        category: 'debug',
+        fileName: '202627033_조성준14.py (Part A)',
+        subBadge: 'PART 5 · TKINTER GUI 시뮬레이터',
+        title: 'Turtle 다각형 함수화 · Tkinter GUI 기초(Tk/Label/Button/config/mainloop) · 겨울 간식 뽑기',
+        tags: ['tkinter GUI', 'Label/Button', 'command 콜백', 'random.choice()', 'GUI 버그'],
+        examTip: 'Tkinter 버튼의 command=draw에는 괄호()를 붙이지 않습니다! command=draw()처럼 괄호를 붙이면 버튼을 누르기도 전에 생성 시점에 한 번만 실행되고 끝납니다. 또한 GUI 안에서는 콘솔을 멈추는 input() 대신 Entry 위젯을 써야 합니다.',
+        explanations: [
+          '<strong>Tkinter 4단계:</strong> ① <code>window = Tk()</code> 윈도우 생성 → ② <code>Label</code>/<code>Button</code> 위젯 생성 → ③ <code>.pack()</code> 배치 → ④ <code>window.mainloop()</code> 이벤트 대기.',
+          '<strong>실시간 GUI 시뮬레이션:</strong> 오른쪽 콘솔에 실제 클릭 가능한 데스크톱 창 미리보기가 렌더링되며, <strong>[뽑기] 버튼</strong>을 누를 때마다 Python의 <code>draw()</code> 함수가 실제로 실행됩니다!'
+        ],
+        pitfalls: [
+          {
+            wrong: '# 14.py 원본: window = Tk() 선언 없이 바로 사용!\nwindow.title("python 윈도우")\n# 또 다른 예제: GUI 안에서 input() 호출로 창 멈춤!',
+            right: 'from tkinter import *  # tkinter 모듈 불러오기\nwindow = Tk()  # 반드시 루트 윈도우 객체 먼저 생성!\nwindow.title("겨울 간식을 뽑아라!")  # 창 제목 설정',
+            desc: '14.py 원본 첫 번째 GUI 블록에 window = Tk()가 빠져 있어 NameError가 발생합니다.'
+          }
+        ],
+        pyCode: `# [14.py Part A] Tkinter 겨울 간식 뽑기 GUI (오른쪽 콘솔에서 버튼 클릭 가능!)
+from tkinter import *  # Tkinter GUI 위젯 클래스 불러오기
+from random import choice  # 리스트에서 무작위 1개를 뽑는 choice 불러오기
+
+window = Tk()  # 메인 윈도우 객체 생성
+window.title("겨울 간식을 뽑아라!")  # 창 제목 설정
+window.geometry("320x160")  # 창 크기 설정
+
+snacks = ["붕어빵", "떡볶이", "핫도그", "순대국밥", "마라탕", "봉지라면", "치킨", "김밥", "샌드위치"]  # 간식 후보 리스트
+
+def draw():  # 버튼을 클릭할 때마다 실행되는 콜백 함수
+    picked = choice(snacks)  # 간식 리스트에서 무작위 1개 선택
+    result.config(text=f"오늘의 간식: {picked}!")  # 라벨의 텍스트를 실시간 변경
+    print(f"[뽑기 클릭] 선택된 간식 -> {picked}")  # 콘솔에도 로그 출력
+
+result = Label(window, text="어떤 간식이 나올까?")  # 결과를 표시할 라벨 위젯 생성
+result.pack(pady=15)  # 라벨을 창에 배치
+Button(window, text="간식 뽑기!", command=draw).pack()  # 버튼 생성 (command에 괄호 없이 함수명만 전달!)
+window.mainloop()  # GUI 이벤트 루프 시작`,
+        defaultStdin: '',
+        cheatSheet: [
+          ['window = Tk()', 'Tkinter 메인 창(루트 윈도우) 생성'],
+          ['Label(win, text="...")', '텍스트를 화면에 표시하는 위젯'],
+          ['Button(win, text="...", command=fn)', '클릭 시 fn 함수를 실행하는 버튼 (괄호 X)'],
+          ['widget.config(text="새글")', '실행 중 위젯의 속성을 동적으로 변경'],
+          ['window.mainloop()', '사용자 클릭 이벤트를 기다리는 무한 루프']
+        ],
+        drills: [
+          {
+            qNum: 'F14A-1', lv: '표준',
+            prompt: '14.py의 방어적 코드(sides < 3이면 안내 후 return)가 포함된 polygon(sides, color) 함수를 실행해 초록색 8각형을 그려라.',
+            stdin: '',
+            code: `import turtle  # Turtle 모듈 불러오기
+t = turtle.Turtle()  # 거북이 인스턴스 생성
+t.shape("turtle")  # 거북이 모양 설정
+
+def polygon(sides, color):  # 변의 수와 색상을 받아 정다각형을 그리는 함수
+    if sides < 3:  # 3 미만이면 다각형 불가하므로 방어적 종료
+        print("3 이상의 정수를 넣어 주세요.")  # 안내 메시지 출력
+        return  # 함수 조기 종료
+    t.pencolor(color)  # 펜 색상 설정
+    angle = 360 / sides  # 정다각형 외각 계산
+    for _ in range(sides):  # 변의 수만큼 반복
+        t.forward(55)  # 한 변 전진
+        t.left(angle)  # 외각만큼 회전
+
+polygon(2, "red")  # 방어적 코드 테스트
+polygon(8, "green")  # 초록색 정팔각형 그리기
+print("정팔각형 그리기 완료!")  # 완료 로그 출력`
+          }
+        ]
+      },
+      {
+        id: 'part6_file14b',
+        group: 'Part 6 · 파일 입출력 & CSV 분석',
+        category: 'debug',
+        fileName: '202627033_조성준14.py (Part B)',
+        subBadge: 'PART 6 · 파일 I/O & CSV 리팩토링',
+        title: '텍스트 파일 open(w/a/r) · read/readline/split · csv.reader 집계 · 딕셔너리 리팩토링',
+        tags: ['open(w/a/r)', 'with open', 'encoding="utf-8"', 'csv.reader', 'dict 집계 리팩토링'],
+        examTip: '14.py 원본의 encoding="utf-8 "처럼 문자열 끝에 공백이 들어가면 환경에 따라 LookupError가 발생할 수 있습니다! 또한 12개의 countGame1~12 변수 대신 딕셔너리 counts[game] = counts.get(game, 0) + 1 패턴을 쓰면 코드가 1/5로 줄어듭니다.',
+        explanations: [
+          '<strong>파일 열기 모드:</strong> <code>"w"</code>(새로 쓰기 — 기존 내용 덮어씀), <code>"a"</code>(이어 쓰기), <code>"r"</code>(읽기). <code>with open(...) as f:</code>를 쓰면 <code>f.close()</code>를 자동 호출합니다.',
+          '<strong>CSV 읽기 표준 패턴:</strong> <code>open("python2.csv", "r", encoding="utf-8", newline="")</code> → <code>data = csv.reader(f)</code> → <code>next(data, None)</code>으로 첫 줄(헤더) 건너뛰기.'
+        ],
+        pitfalls: [
+          {
+            wrong: 'f = open("python2.csv", encoding="utf-8 ", newline="")  # utf-8 뒤 공백!\ninflie = open("finaltext.txt", "r")  # infile 오타!',
+            right: 'with open("python2.csv", "r", encoding="utf-8", newline="") as f:  # 공백 없는 정확한 인코딩\n    data = csv.reader(f)  # CSV 리더 생성',
+            desc: '14.py 원본의 인코딩 끝 공백과 변수명 오타(inflie)를 수정하고, 자동 닫기를 보장하는 with 문을 사용합니다.'
+          }
+        ],
+        pyCode: `# [14.py Part B] finaltext.txt 단어 분리 + python2.csv 딕셔너리 집계 리팩토링
+import csv  # CSV 파일 처리를 위한 표준 모듈 불러오기
+
+with open("finaltext.txt", "r", encoding="utf-8") as infile:  # 텍스트 파일을 읽기 모드로 열기
+    lines = [line.rstrip("\n") for line in infile]  # 줄바꿈 제거한 줄 리스트 생성
+print(f"[finaltext.txt] 총 {len(lines)}줄 / 첫 줄 단어들:", lines[0].split())  # 첫 줄 공백 분리 출력
+
+gender_counts = {}  # 성별 집계를 저장할 빈 딕셔너리
+game_counts = {}  # 게임별 집계를 저장할 빈 딕셔너리 (12개 countGame 변수 대체!)
+
+with open("python2.csv", "r", encoding="utf-8", newline="") as f:  # CSV 파일 열기
+    data = csv.reader(f)  # CSV 리더 객체 생성
+    header = next(data, None)  # 첫 번째 헤더 행 건너뛰기
+    total_rows = 0  # 응답자 수 카운터 초기화
+    for line in data:  # 데이터 행을 한 줄씩 순회
+        total_rows += 1  # 응답자 수 1 증가
+        g = line[1]  # 1번 열: 성별
+        game = line[6]  # 6번 열: 좋아하는 게임
+        gender_counts[g] = gender_counts.get(g, 0) + 1  # 딕셔너리 카운트 누적
+        game_counts[game] = game_counts.get(game, 0) + 1  # 게임별 카운트 누적
+
+top_game = max(game_counts, key=game_counts.get)  # 가장 많이 선택된 게임 찾기
+print(f"\n[python2.csv] 총 응답자: {total_rows}명 | 성별: {gender_counts}")  # 요약 출력
+print(f"최다 선택 게임: {top_game} ({game_counts[top_game]}표)")  # 최다 득표 게임 출력`,
+        defaultStdin: '',
+        cheatSheet: [
+          ['with open(path, "r", encoding="utf-8") as f:', '자동 close()를 보장하는 파일 열기'],
+          ['"w" / "a" / "r"', '덮어쓰기 / 이어쓰기 / 읽기 모드'],
+          ['line.rstrip("\\n")', '파일 각 줄 끝의 줄바꿈 문자 제거'],
+          ['csv.reader(f) + next(data, None)', 'CSV 행 리스트 읽기 + 헤더 1줄 스킵'],
+          ['d[k] = d.get(k, 0) + 1', '여러 카운터 변수를 대체하는 딕셔너리 빈도 집계']
+        ],
+        drills: [
+          {
+            qNum: 'F14B-1', lv: '표준',
+            prompt: 'python2.csv에서 통학수단(4번 열)별 인원수를 딕셔너리로 집계해 출력하라.',
+            stdin: '',
+            code: `import csv  # csv 모듈 불러오기
+way_counts = {}  # 통학수단별 인원수 딕셔너리
+with open("python2.csv", "r", encoding="utf-8", newline="") as f:  # CSV 파일 열기
+    reader = csv.reader(f)  # 리더 생성
+    next(reader, None)  # 헤더 스킵
+    for row in reader:  # 각 행 순회
+        way = row[4]  # 4번 열(통학수단) 추출
+        way_counts[way] = way_counts.get(way, 0) + 1  # 빈도수 누적
+print("통학수단 집계:", way_counts)  # 집계 결과 출력`
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. FINAL PRACTICE 15 PROBLEMS (100 POINTS AUTO-GRADER)
+    // =========================================================================
+    const FINAL_PRACTICE_15 = [
+      {
+        n: 1, stars: '★☆☆', pts: 4, stdin: '',
+        prompt: '<code>p = "20261205맑음12.5"</code>에서 슬라이싱으로 연, 월, 일, 날씨, 기온을 추출해 <code>2026-12-05 / 맑음 / 12.5도</code> 형식으로 한 줄 출력하라.',
+        expected: '2026-12-05 / 맑음 / 12.5도',
+        solution: `p = "20261205맑음12.5"  # 날짜·날씨·기온 문자열 선언
+print(f"{p[:4]}-{p[4:6]}-{p[6:8]} / {p[-6:-4]} / {p[-4:]}도")  # 슬라이싱으로 추출해 지정 형식으로 출력`
+      },
+      {
+        n: 2, stars: '★☆☆', pts: 4, stdin: '',
+        prompt: '<code>a = "You\'re my soda pop. My little soda pop."</code>에서 문자 <code>\'o\'</code>의 총 개수, 첫 번째 인덱스, 두 번째 인덱스를 공백으로 구분해 한 줄 출력하라.',
+        expected: '5 1 11',
+        solution: `a = "You're my soda pop. My little soda pop."  # 대상 문자열 선언
+cnt = a.count("o")  # 'o'의 전체 개수 계산
+first = a.find("o")  # 첫 번째 'o'의 위치 탐색
+second = a.find("o", first + 1)  # 첫 번째 이후 두 번째 'o'의 위치 탐색
+print(cnt, first, second)  # 개수, 첫 위치, 둘째 위치 출력`
+      },
+      {
+        n: 3, stars: '★★☆', pts: 6, stdin: '',
+        prompt: '<code>num = [21, 2, 17, 24, 8]</code>을 첫 줄에 <b>오름차순 정렬</b>, 둘째 줄에 <b>내림차순 정렬</b>(<code>reverse()</code> 함정 주의!) 리스트로 각각 출력하라.',
+        expected: '[2, 8, 17, 21, 24]\n[24, 21, 17, 8, 2]',
+        solution: `num = [21, 2, 17, 24, 8]  # 초기 숫자 리스트 선언
+num.sort()  # 오름차순으로 제자리 정렬
+print(num)  # 오름차순 결과 출력
+num.sort(reverse=True)  # 내림차순으로 제자리 정렬
+print(num)  # 내림차순 결과 출력`
+      },
+      {
+        n: 4, stars: '★★☆', pts: 6, stdin: '',
+        prompt: '<code>pair = {"짜장면": "탕수육", "치킨": "맥주"}</code>에 <code>"양꼬치": "칭따오"</code>를 추가하고 <code>"짜장면"</code>을 삭제한 뒤, <code>get()</code>으로 <code>"양꼬치"</code> 값과 없는 키 <code>"피자"</code>의 기본값 <code>"콜라"</code>를 공백으로 구분해 출력하라.',
+        expected: '칭따오 콜라',
+        solution: `pair = {"짜장면": "탕수육", "치킨": "맥주"}  # 초기 딕셔너리 생성
+pair["양꼬치"] = "칭따오"  # 새로운 키-값 쌍 추가
+del pair["짜장면"]  # '짜장면' 항목 삭제
+print(pair.get("양꼬치"), pair.get("피자", "콜라"))  # get()으로 안전하게 조회해 출력`
+      },
+      {
+        n: 5, stars: '★★☆', pts: 6, stdin: '',
+        prompt: '<code>a = {"짜파게티", "너구리"}</code>, <code>b = {"신라면", "너구리"}</code>의 <b>교집합, 합집합, 차집합(a-b)</b>을 각각 <code>sorted()</code>로 정렬해 세 줄로 출력하라.',
+        expected: "['너구리']\n['너구리', '신라면', '짜파게티']\n['짜파게티']",
+        solution: `a = {"짜파게티", "너구리"}  # 집합 a 생성
+b = {"신라면", "너구리"}  # 집합 b 생성
+print(sorted(a & b))  # 교집합을 정렬해 출력
+print(sorted(a | b))  # 합집합을 정렬해 출력
+print(sorted(a - b))  # 차집합(a - b)을 정렬해 출력`
+      },
+      {
+        n: 6, stars: '★★☆', pts: 6, stdin: '92',
+        prompt: '점수를 <code>input()</code>으로 입력받아(자동 테스트 입력: <code>92</code>) 95이상 <code>A+</code>, 90이상 <code>A</code>, 80이상 <code>B</code>, 60이상 <code>C</code>, 그 외 <code>F</code>를 출력하라.',
+        expected: 'A',
+        solution: `gpa = int(input())  # 입력받은 문자열 점수를 정수로 변환
+if gpa >= 95:  # 95점 이상
+    print("A+")  # A+ 출력
+elif gpa >= 90:  # 90점 이상
+    print("A")  # A 출력
+elif gpa >= 80:  # 80점 이상
+    print("B")  # B 출력
+elif gpa >= 60:  # 60점 이상
+    print("C")  # C 출력
+else:  # 60점 미만
+    print("F")  # F 출력`
+      },
+      {
+        n: 7, stars: '★★☆', pts: 6, stdin: '',
+        prompt: '<b>리스트 컴프리헨션</b>을 사용해 <code>range(1, 21)</code> 중 <b>3의 배수</b>만 골라 각각 10을 곱한 리스트를 출력하라.',
+        expected: '[30, 60, 90, 120, 150, 180]',
+        solution: `result = [n * 10 for n in range(1, 21) if n % 3 == 0]  # 1~20 중 3의 배수만 골라 10을 곱한 리스트 생성
+print(result)  # 결과 리스트 출력`
+      },
+      {
+        n: 8, stars: '★★☆', pts: 6, stdin: '35 65',
+        prompt: '공백으로 구분된 두 정수를 <code>input().split()</code>으로 입력받아(자동 테스트 입력: <code>35 65</code>) <code>합: 100, 평균: 50.0</code> 형식으로 출력하라.',
+        expected: '합: 100, 평균: 50.0',
+        solution: `a, b = input().split()  # 공백 기준으로 두 문자열 분리
+a, b = int(a), int(b)  # 두 값을 모두 정수로 변환
+total = a + b  # 두 정수의 합 계산
+avg = total / 2  # 평균 계산 (실수)
+print(f"합: {total}, 평균: {avg:.1f}")  # 소수 첫째 자리까지 형식 맞춰 출력`
+      },
+      {
+        n: 9, stars: '★★★', pts: 8, stdin: '020515-4123456',
+        prompt: '<b>[디버깅]</b> <code>10.py</code>의 주민번호 판별기 버그를 수정하라. <code>"020515-4123456"</code>이 입력될 때 첫 줄에 <code>여자</code>, 둘째 줄에 2026년 기준 한국 나이(<code>25</code>)를 출력하라.',
+        bugCode: `a, b = input().split('-')
+if b[0] == "1" or b[0] == "3":
+    print("남자")
+elif b[0] == "2" or b[0] == "4":
+    print("남자")  # 버그!`,
+        expected: '여자\n25',
+        solution: `a, b = input().split("-")  # 하이픈 기준으로 앞/뒷자리 분리
+if b[0] in ("1", "3"):  # 1 또는 3이면 남자
+    print("남자")  # 남자 출력
+elif b[0] in ("2", "4"):  # 2 또는 4이면 여자 (오타 수정!)
+    print("여자")  # 여자 출력
+year = int(a[0:2]) + (1900 if b[0] in ("1", "2") else 2000)  # 4자리 출생연도 계산
+print(2026 - year + 1)  # 2026년 기준 한국 나이(25) 출력`
+      },
+      {
+        n: 10, stars: '★★★', pts: 8, stdin: '',
+        prompt: '<b>[디버깅]</b> <code>12.py</code>의 <code>get_sum(start, end)</code> 함수 버그(<code>sum += 1</code>)를 고쳐 <code>get_sum(1, 10)</code>과 <code>get_sum(500, 501)</code>의 반환값을 두 줄로 출력하라.',
+        bugCode: `def get_sum(start, end):
+    sum = 0
+    for i in range(start, end+1):
+        sum += 1  # 버그!
+    return sum`,
+        expected: '55\n1001',
+        solution: `def get_sum(start, end):  # start부터 end까지의 합을 반환하는 함수
+    total = 0  # 합계 변수 0으로 초기화
+    for i in range(start, end + 1):  # start~end 범위 순회
+        total += i  # 매 반복의 i 값을 누적 (1이 아님!)
+    return total  # 계산된 합계 반환
+
+print(get_sum(1, 10))  # 55 출력
+print(get_sum(500, 501))  # 1001 출력`
+      },
+      {
+        n: 11, stars: '★★★', pts: 8, stdin: '70\n175',
+        prompt: '<b>[디버깅]</b> <code>12.py</code>의 BMI 계산기 수식과 포매팅 오류를 수정하라. 체중(<code>70</code>)과 키(<code>175</code>)를 두 줄로 입력받아 <code>22.86 정상</code>을 출력하라.',
+        bugCode: `bmi = weight/tall*(100)/(tall*100)
+print("당신의 BMI는".format(bmi,".2f"))`,
+        expected: '22.86 정상',
+        solution: `weight = int(input())  # 체중(kg) 입력
+tall = int(input())  # 키(cm) 입력
+bmi = weight / ((tall / 100) ** 2)  # 올바른 BMI 공식(kg / m^2)
+if bmi <= 18.5:  # 18.5 이하 저체중
+    status = "저체중"
+elif bmi <= 23:  # 23 이하 정상
+    status = "정상"
+elif bmi <= 25:  # 25 이하 과체중
+    status = "과체중"
+else:  # 25 초과 비만
+    status = "비만"
+print(f"{bmi:.2f} {status}")  # 소수 둘째 자리와 판정 출력`
+      },
+      {
+        n: 12, stars: '★★★', pts: 8, stdin: '',
+        prompt: '기본값 매개변수를 가진 <code>calc_delivery(weight, unit_price=500)</code> 함수를 작성해(100g당 <code>unit_price</code>원, 정수 반환) <code>calc_delivery(300)</code>과 <code>calc_delivery(300, 700)</code> 결과를 두 줄로 출력하라.',
+        expected: '1500\n2100',
+        solution: `def calc_delivery(weight, unit_price=500):  # 기본 단가 500원인 배송비 계산 함수
+    return int((weight / 100) * unit_price)  # 100g당 단가를 곱해 정수로 반환
+
+print(calc_delivery(300))  # 기본값(500원) 적용 -> 1500 출력
+print(calc_delivery(300, 700))  # 지정 단가(700원) 적용 -> 2100 출력`
+      },
+      {
+        n: 13, stars: '★★★', pts: 8, stdin: '',
+        prompt: '이중 <code>for</code>문과 f-string으로 <b>3단과 4단</b>만 각 단의 <code>1~3</code>까지(<code>3 x 1 = 3</code> 형식, 빈 줄 없이) 총 6줄 출력하라.',
+        expected: '3 x 1 = 3\n3 x 2 = 6\n3 x 3 = 9\n4 x 1 = 4\n4 x 2 = 8\n4 x 3 = 12',
+        solution: `for i in range(3, 5):  # 3단과 4단 순회
+    for j in range(1, 4):  # 각 단의 1~3 순회
+        print(f"{i} x {j} = {i * j}")  # f-string으로 곱셈식 출력`
+      },
+      {
+        n: 14, stars: '★★★', pts: 8, stdin: '',
+        prompt: '가상 파일 <code>finaltext.txt</code>를 <code>utf-8</code>로 읽어 <b>총 줄 수</b>와 공백 기준(<code>split()</code>) <b>총 단어 수</b>를 <code>줄: 5, 단어: 16</code> 형식으로 출력하라.',
+        expected: '줄: 5, 단어: 16',
+        solution: `with open("finaltext.txt", "r", encoding="utf-8") as f:  # 텍스트 파일을 UTF-8로 열기
+    lines = f.read().splitlines()  # 줄바꿈 제거한 줄 리스트 읽기
+word_count = sum(len(line.split()) for line in lines)  # 각 줄의 단어 개수를 모두 합산
+print(f"줄: {len(lines)}, 단어: {word_count}")  # 총 줄 수와 총 단어 수 출력`
+      },
+      {
+        n: 15, stars: '★★★', pts: 8, stdin: '',
+        prompt: '가상 파일 <code>python2.csv</code>를 <code>csv.reader</code>로 읽어 헤더를 제외한 <b>전체 응답자 수, 남성 수, 여성 수</b>를 <code>전체: 13, 남자: 10, 여자: 3</code> 형식으로 출력하라.',
+        expected: '전체: 13, 남자: 10, 여자: 3',
+        solution: `import csv  # CSV 처리 모듈 불러오기
+total, male, female = 0, 0, 0  # 집계 카운터 초기화
+with open("python2.csv", "r", encoding="utf-8", newline="") as f:  # CSV 파일 열기
+    data = csv.reader(f)  # CSV 리더 생성
+    next(data, None)  # 첫 번째 헤더 행 건너뛰기
+    for line in data:  # 데이터 행 순회
+        total += 1  # 전체 응답자 수 증가
+        if line[1] == "남자":  # 1번 열이 남자이면
+            male += 1  # 남성 수 증가
+        elif line[1] == "여자":  # 1번 열이 여자이면
+            female += 1  # 여성 수 증가
+print(f"전체: {total}, 남자: {male}, 여자: {female}")  # 최종 집계 결과 출력`
+      }
+    ];
+
+    // =========================================================================
+    // 4. MODE 3: ERROR DEBUGGING 12 ITEMS & CORE SUMMARY NOTES
+    // =========================================================================
+    const DEBUG_SUMMARY_SECTIONS = [
+      {
+        id: 'dbg_bugs_1_6',
+        part: '실습 버그 리포트 (1~6번)',
+        badge: '2.py ~ 10.py 실제 버그 6선',
+        title: '포매팅(%c) · 리스트(reverse/list) · 제어문(tall/else/append/sum) · 주민번호 오타',
+        summary: '실습 파일 3.py, 7.py, 8.py, 9.py, 10.py에서 실제로 발견된 6가지 문법·논리 오류를 원본과 수정 코드로 1:1 비교합니다.',
+        points: [
+          '<strong>[버그 1 · 3.py/7.py]</strong> <code>" %c 8일" % "9월 "</code> → <code>%c</code>는 1글자 전용이라 <code>TypeError</code> 발생. <code>%s</code>로 수정.',
+          '<strong>[버그 2 · 8.py]</strong> <code>num.reverse()</code>는 내림차순 정렬이 아니라 단순 역순! 내림차순은 <code>num.sort(reverse=True)</code>.',
+          '<strong>[버그 3 · 8.py]</strong> <code>list = [1, 2, 3, 4]</code>로 내장 함수명 <code>list</code>를 덮어쓰면 이후 <code>list()</code> 호출 불가.',
+          '<strong>[버그 4 · 9.py]</strong> <code>tall</code>을 정의하기 전에 <code>print(tall)</code> 호출(<code>NameError</code>) &amp; 중첩 <code>if</code>에서 <code>else</code> 누락으로 99만 구독자에게 "실버 + 신청불가" 중복 출력.',
+          '<strong>[버그 5 · 9.py]</strong> <code>print(cart.append(...))</code>는 <code>None</code> 출력 &amp; <code>sum = sum + 1</code> 초기화 누락.',
+          '<strong>[버그 6 · 10.py]</strong> 주민번호 <code>elif b[0] == "2" or b[0] == "4": print("당신은 남자군요.")</code> 복사-붙여넣기 오타.'
+        ],
+        compareRows: [
+          ['3.py / 7.py (%c)', '"속리산 %c 8일" % "9월 "', '"속리산 %s 8일" % "9월"'],
+          ['8.py (내림차순)', 'num.reverse()  # 단순 역순', 'num.sort(reverse=True)  # 내림차순'],
+          ['9.py (append)', 'print(cart.append("avocado"))', 'cart.append("avocado"); print(cart)'],
+          ['10.py (성별 오타)', 'elif b[0] in ("2","4"): print("남자")', 'elif b[0] in ("2","4"): print("여자")']
+        ],
+        pyCode: `# [버그 1~6 통합 검증] 수정된 코드 한 번에 실행하기
+nums = [21, 2, 17, 24, 8]  # 내장함수명 list 대신 nums 사용
+nums.sort(reverse=True)  # 진짜 내림차순 정렬 수행
+print("내림차순:", nums)  # [24, 21, 17, 8, 2] 출력
+
+cart = ["milk"]  # 장바구니 리스트 생성
+cart.append("avocado")  # 먼저 추가(반환값 None)
+print("장바구니:", cart)  # 수정된 리스트 출력`
+      },
+      {
+        id: 'dbg_bugs_7_12',
+        part: '실습 버그 리포트 (7~12번)',
+        badge: '12.py ~ 14.py 실제 버그 6선',
+        title: '함수 인자 누락 · get_sum 누적식 · BMI 3대 버그 · 루프변수 충돌 · Tk/encoding/CSV 리팩토링',
+        summary: '함수(12.py), 그래픽(13.py), GUI·파일·CSV(14.py)에서 발견된 나머지 6가지 버그와 실무 리팩토링 포인트입니다.',
+        points: [
+          '<strong>[버그 7 · 12.py]</strong> <code>def print_hello(name):</code> 정의 후 <code>print_hello()</code> 인자 없이 호출(<code>TypeError</code>).',
+          '<strong>[버그 8 · 12.py]</strong> <code>get_sum</code>에서 <code>sum += 1</code>로 작성해 합계가 아닌 반복 횟수가 계산됨 → <code>total += i</code>.',
+          '<strong>[버그 9 · 12.py]</strong> <code>calc_bmi()</code> 인자 누락 + <code>weight/tall*(100)/(tall*100)</code> 수식 오류 + <code>"당신의 BMI는".format(...)</code> 플레이스홀더 누락.',
+          '<strong>[버그 10 · 13.py]</strong> 이중 <code>for i in range(...)</code>에서 외부·내부 루프 변수 <code>i</code> 충돌 → 내부를 <code>j</code>로 변경.',
+          '<strong>[버그 11 · 14.py]</strong> <code>window = Tk()</code> 선언 누락 + <code>inflie</code> 변수명 오타 + <code>encoding="utf-8 "</code> 끝 공백.',
+          '<strong>[개선 12 · 14.py]</strong> 12개의 <code>countGame1~12</code> 변수와 긴 <code>if/elif</code> → 딕셔너리 <code>counts[game] = counts.get(game, 0) + 1</code>로 리팩토링!'
+        ],
+        compareRows: [
+          ['12.py (get_sum)', 'sum += 1  # 개수만 셈', 'total += i  # 숫자 i 누적'],
+          ['12.py (BMI 수식)', 'weight/tall*(100)/(tall*100)', 'weight / ((tall / 100) ** 2)'],
+          ['13.py (이중 루프)', 'for i in ...: for i in ...:', 'for i in ...: for j in ...:'],
+          ['14.py (인코딩)', 'encoding="utf-8 "  # 공백!', 'encoding="utf-8"  # 공백 제거']
+        ],
+        pyCode: `# [버그 7~12 통합 검증] 수정된 함수와 딕셔너리 집계 패턴
+def get_sum(start, end):  # 구간 합계 함수
+    total = 0  # 합계 초기화
+    for i in range(start, end + 1):  # start~end 순회
+        total += i  # i를 누적
+    return total  # 합계 반환
+
+games = ["니케", "롤", "니케", "발로란트"]  # 샘플 게임 목록
+counts = {}  # 빈도 집계 딕셔너리
+for g in games:  # 목록 순회
+    counts[g] = counts.get(g, 0) + 1  # 1줄로 모든 항목 자동 집계
+print("1~10 합:", get_sum(1, 10), "/ 게임 집계:", counts)  # 결과 출력`
+      },
+      {
+        id: 'sum_core_syntax',
+        part: '핵심 개념 압축 요약',
+        badge: '문자열 · 컬렉션 · 제어문 · 함수 · 파일',
+        title: '시험 직전 1분 총정리: 자주 헷갈리는 파이썬 문법 1:1 비교',
+        summary: '기말고사 단답형·코드 작성형에서 가장 자주 출제되는 헷갈리는 문법 쌍을 한눈에 비교합니다.',
+        points: [
+          '<strong>문자열 포매팅 3종:</strong> 구식 <code>%</code>, 중식 <code>.format()</code>, 최신 <strong>f-string(<code>f"{x:.2f}"</code>)</strong> — 실무·시험 모두 f-string이 가장 간결합니다.',
+          '<strong>리스트 vs 튜플 vs 딕셔너리 vs 집합:</strong> 리스트 <code>[]</code>(가변·순서), 튜플 <code>()</code>(불변·순서), 딕셔너리 <code>{k:v}</code>(가변·키매핑), 집합 <code>{}</code>(가변·중복제거).',
+          '<strong>파일 자동 닫기:</strong> <code>f = open(...); f.close()</code> 대신 <code>with open(...) as f:</code>를 쓰면 예외가 나도 파일이 안전하게 닫힙니다.'
+        ],
+        compareRows: [
+          ['find() vs index()', '없으면 -1 반환 (안전)', '없으면 ValueError 발생'],
+          ['append() vs extend()', '요소 1개(리스트 통째로) 추가', '반복 가능 요소를 풀어서 확장'],
+          ['remove() vs pop()', '값으로 삭제 (반환값 None)', '인덱스로 꺼내며 삭제 (값 반환)'],
+          ['"w" vs "a" 모드', '기존 내용 삭제 후 새로 쓰기', '기존 내용 끝에 이어 쓰기']
+        ],
+        pyCode: `# [핵심 문법 1분 요약 실행]
+s = "Python"  # 문자열 선언
+print("슬라이싱 역순:", s[::-1])  # 문자열 뒤집기 'nohtyP'
+nums = [x ** 2 for x in range(1, 6)]  # 1~5 제곱 리스트 컴프리헨션
+print("제곱 리스트:", nums)  # [1, 4, 9, 16, 25] 출력`
+      }
+    ];
+
+    // =========================================================================
+    // 5. MASTER PYTHON QUICK-REFERENCE DICTIONARY (26 ROWS)
+    // =========================================================================
+    const PYTHON_SYNTAX_DICT = [
+      ['주석', '# 한 줄 / \'\'\'여러 줄\'\'\'', '실행되지 않는 설명 메모 (코드 가독성 핵심)'],
+      ['나눗셈', '10 / 3 (3.333..) vs 10 // 3 (3)', '/ 는 항상 float, // 는 정수 몫, % 는 나머지'],
+      ['len()', 'len("안녕") -> 2', '문자열·리스트·딕셔너리·집합의 길이(개수) 반환'],
+      ['인덱싱', 's[0] (첫글자) / s[-1] (끝글자)', '0부터 시작, 음수는 뒤에서부터 -1, -2...'],
+      ['슬라이싱', 's[start:end]', 'start 이상 end 미만 추출 (end 미포함!)'],
+      ['% 포매팅', '"%d점, %0.2f%%" % (95, 3.141)', '% 자체 출력은 %%, 문자열은 %s 사용'],
+      ['.format()', '"{0} {name}".format("A", name="B")', '위치 인자가 키워드 인자보다 앞에 와야 함'],
+      ['f-string', 'f"{name}: {val:.2f}"', 'Python 3.6+ 가장 직관적인 문자열 포매팅'],
+      ['find / index', 's.find("x") -> -1 / s.index("x") -> 에러', '연속 탐색은 s.find("o", pos + 1)'],
+      ['join / split', '"-".join(lst) / s.split("-")', '리스트→문자열 결합 / 문자열→리스트 분리'],
+      ['공백 제거', 's.lstrip() / rstrip() / strip()', '왼쪽 / 오른쪽 / 양쪽 공백 및 \\n 제거'],
+      ['append / extend', 'a.append([1,2]) vs a.extend([1,2])', '리스트 통째로 1개 추가 vs 요소 풀어서 확장'],
+      ['sort / reverse', 'a.sort(reverse=True) vs a.reverse()', '내림차순 정렬 vs 정렬 없이 순서만 반전'],
+      ['insert / remove / pop', 'insert(i,x) / remove(x) / pop(i)', '위치 삽입 / 값 삭제 / 위치 꺼내기(반환)'],
+      ['dict 조회', 'd.get("key", "기본값")', '없는 키도 KeyError 없이 안전하게 조회'],
+      ['dict 뷰', 'd.keys() / d.values() / d.items()', '키 / 값 / (키, 값) 쌍 순회'],
+      ['set 연산', 'a & b (교) / a | b (합) / a - b (차)', '중복 자동 제거, add(1개), update(여러개)'],
+      ['삼항 연산자', 'x = "참" if cond else "거짓"', '간단한 if-else를 한 줄로 표현'],
+      ['range()', 'range(1, 10) -> 1~9', 'for문 반복 횟수 및 숫자 시퀀스 생성'],
+      ['컴프리헨션', '[x*2 for x in range(5) if x%2==0]', '조건 필터링과 변환을 한 줄로 리스트 생성'],
+      ['input / split', 'a, b = input().split()', 'input()은 항상 str 반환 -> int() 형변환 필요'],
+      ['def / return', 'def f(a, b=10): return a + b', '기본값 매개변수는 일반 매개변수 뒤에 배치'],
+      ['global', 'global count', '함수 안에서 전역변수를 수정할 때 선언'],
+      ['turtle', 'forward / left / circle / goto / begin_fill', '정n각형 외각 = 360/n, 5각별 = 144도'],
+      ['tkinter', 'Tk() / Label / Button(command=fn) / mainloop()', 'command에는 괄호 없이 함수 이름만 전달'],
+      ['파일 & CSV', 'with open(p, "r", encoding="utf-8") as f:', 'csv.reader(f) + next(data, None) 헤더 스킵']
+    ];
+
+    // =========================================================================
+    // 6. STATE & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'python_concept_master_v1';
+    let appState = {
+      activeLessonId: CURRICULUM_DATA[0].id,
+      activeMode: 'study',
+      sidebarFilter: 'all',
+      debugPartFilter: 'all',
+      finalFilter: 'all',
+      completedIds: [],
+      starredIds: [],
+      notes: {},
+      finalScores: {},
+      finalDrafts: {},
+      allDrillsExpanded: false,
+      allFinalSolutionsOpen: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+          if (!CURRICULUM_DATA.some(c => c.id === appState.activeLessonId)) {
+            appState.activeLessonId = CURRICULUM_DATA[0].id;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 7. PYODIDE 3.12 ENGINE + TURTLE CANVAS SHIM + TKINTER PREVIEW SHIM
+    // =========================================================================
+    let pyodide = null;
+    let pyodideReady = false;
+    let pendingConfirmAction = null;
+
+    // Runtime bridges exposed to Python via js.*
+    window.__pyRuntime = {
+      stdinLines: [],
+      stdinIdx: 0,
+      echoInput: true,
+      stdoutBuf: [],
+      turtleOps: [],
+      turtleBg: '#ffffff',
+      tkWindow: null,
+      tkCallbacks: {},
+      reset(stdinText, echoInput = true) {
+        this.stdinLines = stdinText ? stdinText.replace(/\r\n/g, '\n').split('\n') : [];
+        this.stdinIdx = 0;
+        this.echoInput = echoInput;
+        this.stdoutBuf = [];
+        this.turtleOps = [];
+        this.turtleBg = '#ffffff';
+        this.tkWindow = null;
+        this.tkCallbacks = {};
+      },
+      writeStdout(s) {
+        this.stdoutBuf.push(String(s));
+      },
+      readInput(promptText) {
+        let val = '';
+        if (this.stdinIdx < this.stdinLines.length) {
+          val = this.stdinLines[this.stdinIdx++];
+        } else {
+          val = '';
+        }
+        if (this.echoInput) {
+          this.stdoutBuf.push((promptText || '') + val + '\n');
+        }
+        return val;
+      },
+      addTurtleOp(opJson) {
+        this.turtleOps.push(JSON.parse(opJson));
+      },
+      setTurtleBg(c) {
+        this.turtleBg = c;
+      },
+      setTkWindow(winJson) {
+        this.tkWindow = JSON.parse(winJson);
+      }
+    };
+
+    const PYODIDE_SHIMS_CODE = `
+import sys, types, math, json, time, builtins, js
+
+class _StdoutRedirect:
+    def write(self, s):
+        js.__pyRuntime.writeStdout(s)
+    def flush(self):
+        pass
+
+sys.stdout = _StdoutRedirect()
+sys.stderr = _StdoutRedirect()
+
+def _custom_input(prompt=""):
+    return js.__pyRuntime.readInput(str(prompt))
+
+builtins.input = _custom_input
+
+def _custom_sleep(sec):
+    print(f"[time.sleep({sec}) — 브라우저 환경에서는 대기 생략]")
+
+time.sleep = _custom_sleep
+
+# === HTML5 Canvas Turtle Shim ===
+turtle_mod = types.ModuleType("turtle")
+
+class _Turtle:
+    def __init__(self):
+        self.x = 0.0
+        self.y = 0.0
+        self.angle = 0.0
+        self.pen_down = True
+        self.pen_color = "#0f172a"
+        self.fill_color = "#0f172a"
+        self.pen_size = 2
+        self.filling = False
+        self.fill_pts = []
+        self.visible = True
+
+    def _emit(self, obj):
+        js.__pyRuntime.addTurtleOp(json.dumps(obj))
+
+    def forward(self, dist):
+        rad = math.radians(self.angle)
+        nx = self.x + dist * math.cos(rad)
+        ny = self.y + dist * math.sin(rad)
+        if self.pen_down:
+            self._emit({"t": "line", "x1": self.x, "y1": self.y, "x2": nx, "y2": ny, "c": self.pen_color, "w": self.pen_size})
+        self.x, self.y = nx, ny
+        if self.filling:
+            self.fill_pts.append([self.x, self.y])
+
+    fd = forward
+
+    def backward(self, dist):
+        self.forward(-dist)
+
+    bk = backward
+    back = backward
+
+    def left(self, deg):
+        self.angle = (self.angle + deg) % 360
+
+    lt = left
+
+    def right(self, deg):
+        self.angle = (self.angle - deg) % 360
+
+    rt = right
+
+    def circle(self, radius, extent=360, steps=None):
+        if steps is None:
+            steps = max(24, int(abs(extent) / 5))
+        step_angle = extent / steps
+        step_len = 2 * math.pi * abs(radius) * (abs(extent) / 360.0) / steps
+        sign = 1 if radius >= 0 else -1
+        for _ in range(steps):
+            self.forward(step_len)
+            self.left(sign * step_angle)
+
+    def dot(self, size=5, color=None):
+        self._emit({"t": "dot", "x": self.x, "y": self.y, "r": size / 2, "c": color or self.pen_color})
+
+    def stamp(self):
+        self._emit({"t": "dot", "x": self.x, "y": self.y, "r": 5, "c": self.pen_color})
+
+    def penup(self):
+        self.pen_down = False
+
+    pu = penup
+    up = penup
+
+    def pendown(self):
+        self.pen_down = True
+
+    pd = pendown
+    down = pendown
+
+    def goto(self, x, y=None):
+        if y is None and isinstance(x, (tuple, list)):
+            x, y = x[0], x[1]
+        if self.pen_down:
+            self._emit({"t": "line", "x1": self.x, "y1": self.y, "x2": float(x), "y2": float(y), "c": self.pen_color, "w": self.pen_size})
+        self.x, self.y = float(x), float(y)
+        if self.filling:
+            self.fill_pts.append([self.x, self.y])
+
+    setpos = goto
+    setposition = goto
+
+    def color(self, c1, c2=None):
+        self.pen_color = str(c1)
+        if c2 is not None:
+            self.fill_color = str(c2)
+        else:
+            self.fill_color = str(c1)
+
+    def pencolor(self, c):
+        self.pen_color = str(c)
+
+    def fillcolor(self, c):
+        self.fill_color = str(c)
+
+    def begin_fill(self):
+        self.filling = True
+        self.fill_pts = [[self.x, self.y]]
+
+    def end_fill(self):
+        if self.filling and len(self.fill_pts) >= 3:
+            self._emit({"t": "poly", "pts": self.fill_pts, "c": self.fill_color})
+        self.filling = False
+        self.fill_pts = []
+
+    def pensize(self, w):
+        self.pen_size = float(w)
+
+    width = pensize
+    def speed(self, s=0): pass
+    def shape(self, s="turtle"): pass
+    def shapesize(self, *args): pass
+    def hideturtle(self): self.visible = False
+    ht = hideturtle
+    def showturtle(self): self.visible = True
+    st = showturtle
+
+_default_t = _Turtle()
+
+def _reset_turtle():
+    global _default_t
+    _default_t = _Turtle()
+
+turtle_mod.Turtle = _Turtle
+turtle_mod._reset = _reset_turtle
+turtle_mod.bgcolor = lambda c: js.__pyRuntime.setTurtleBg(str(c))
+turtle_mod.done = lambda: None
+turtle_mod.mainloop = lambda: None
+
+for _fn in ["forward","fd","backward","bk","back","left","lt","right","rt","circle","dot","stamp","penup","pu","up","pendown","pd","down","goto","setpos","setposition","color","pencolor","fillcolor","begin_fill","end_fill","pensize","width","speed","shape","shapesize","hideturtle","ht","showturtle","st"]:
+    setattr(turtle_mod, _fn, lambda *a, _f=_fn, **kw: getattr(_default_t, _f)(*a, **kw))
+
+sys.modules["turtle"] = turtle_mod
+
+# === Interactive Tkinter Preview Shim ===
+tk_mod = types.ModuleType("tkinter")
+_tk_callbacks = {}
+
+class _Tk:
+    def __init__(self):
+        self._title = "Python Tkinter"
+        self._geom = "320x160"
+        self._widgets = []
+    def title(self, t):
+        self._title = str(t)
+    def geometry(self, g):
+        self._geom = str(g)
+    def mainloop(self):
+        js.__pyRuntime.setTkWindow(json.dumps({
+            "title": self._title,
+            "geom": self._geom,
+            "widgets": self._widgets
+        }))
+
+class _Widget:
+    def __init__(self, master, wtype, text="", command=None):
+        self._master = master
+        self._id = f"w_{len(master._widgets)}"
+        self._wtype = wtype
+        self._text = str(text)
+        self._cmd_id = None
+        if command is not None:
+            self._cmd_id = f"cb_{self._id}"
+            _tk_callbacks[self._cmd_id] = command
+        self._packed = False
+    def pack(self, **kwargs):
+        if not self._packed:
+            self._packed = True
+            self._master._widgets.append({"id": self._id, "type": self._wtype, "text": self._text, "cmd": self._cmd_id})
+        return self
+    def config(self, **kwargs):
+        if "text" in kwargs:
+            self._text = str(kwargs["text"])
+            for w in self._master._widgets:
+                if w["id"] == self._id:
+                    w["text"] = self._text
+            js.updateTkWidgetText(self._id, self._text)
+    configure = config
+
+class _Label(_Widget):
+    def __init__(self, master, text="", **kwargs):
+        super().__init__(master, "label", text=text)
+
+class _Button(_Widget):
+    def __init__(self, master, text="", command=None, **kwargs):
+        super().__init__(master, "button", text=text, command=command)
+
+def _invoke_tk_cb(cmd_id):
+    if cmd_id in _tk_callbacks:
+        _tk_callbacks[cmd_id]()
+
+tk_mod.Tk = _Tk
+tk_mod.Label = _Label
+tk_mod.Button = _Button
+tk_mod._invoke = _invoke_tk_cb
+tk_mod.__all__ = ["Tk", "Label", "Button"]
+sys.modules["tkinter"] = tk_mod
+`;
+
+    window.updateTkWidgetText = function (widgetId, newText) {
+      const el = document.getElementById('tk_dom_' + widgetId);
+      if (el) el.textContent = newText;
+    };
+
+    window.triggerTkCallback = async function (cmdId) {
+      if (!pyodideReady) return;
+      try {
+        window.__pyRuntime.stdoutBuf = [];
+        pyodide.runPython(`import tkinter; tkinter._invoke(${JSON.stringify(cmdId)})`);
+        const newOut = window.__pyRuntime.stdoutBuf.join('');
+        if (newOut) {
+          const logEl = document.getElementById('liveStdoutPre');
+          if (logEl) {
+            logEl.textContent += newOut;
+            logEl.scrollTop = logEl.scrollHeight;
+          }
+        }
+      } catch (err) {
+        showToast('Tkinter 콜백 오류: ' + err.message);
+      }
+    };
+
+    function writeVirtualFiles() {
+      if (!pyodide) return;
+      pyodide.FS.writeFile('finaltext.txt', FINALTEXT_CONTENT, { encoding: 'utf8' });
+      pyodide.FS.writeFile('python2.csv', PYTHON2_CSV_CONTENT, { encoding: 'utf8' });
+      pyodide.FS.writeFile('gugudan.py', GUGUDAN_CONTENT, { encoding: 'utf8' });
+    }
+
+    async function initPyodideEngine() {
+      const badge = document.getElementById('pyodideStatusBadge');
+      try {
+        pyodide = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' });
+        writeVirtualFiles();
+        pyodide.runPython(PYODIDE_SHIMS_CODE);
+        pyodideReady = true;
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 ml-1';
+        badge.textContent = 'Python 3.12 준비 완료';
+        runLivePython();
+      } catch (err) {
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30 ml-1';
+        badge.textContent = '엔진 로드 실패';
+        document.getElementById('pyResultContainer').innerHTML = `<div class="text-xs text-rose-600 p-3">Pyodide 로드 중 오류가 발생했습니다: ${escapeHtml(String(err))}</div>`;
+      }
+    }
+
+    function resetVirtualFiles() {
+      if (!pyodideReady) {
+        showToast('Python 3.12 엔진 로딩 중입니다.');
+        return;
+      }
+      writeVirtualFiles();
+      showToast('가상 파일(finaltext.txt, python2.csv, gugudan.py)을 초기 상태로 복구했습니다.');
+      runLivePython();
+    }
+
+    function executePythonIsolated(code, stdinText, echoInput = true) {
+      window.__pyRuntime.reset(stdinText, echoInput);
+      pyodide.runPython(`import turtle; turtle._reset()`);
+      const globals = pyodide.toPy({});
+      try {
+        pyodide.runPython(code, { globals });
+        return {
+          ok: true,
+          stdout: window.__pyRuntime.stdoutBuf.join(''),
+          turtleOps: window.__pyRuntime.turtleOps,
+          turtleBg: window.__pyRuntime.turtleBg,
+          tkWindow: window.__pyRuntime.tkWindow
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          stdout: window.__pyRuntime.stdoutBuf.join(''),
+          error: err.message || String(err)
+        };
+      } finally {
+        globals.destroy();
+      }
+    }
+
+    function drawTurtleCanvas(canvas, ops, bg) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const cx = W / 2, cy = H / 2;
+      ctx.fillStyle = bg || '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      ops.forEach(op => {
+        if (op.t === 'poly') {
+          ctx.beginPath();
+          op.pts.forEach((pt, idx) => {
+            const px = cx + pt[0], py = cy - pt[1];
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.closePath();
+          ctx.fillStyle = op.c;
+          ctx.fill();
+        } else if (op.t === 'line') {
+          ctx.beginPath();
+          ctx.moveTo(cx + op.x1, cy - op.y1);
+          ctx.lineTo(cx + op.x2, cy - op.y2);
+          ctx.strokeStyle = op.c;
+          ctx.lineWidth = op.w || 2;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        } else if (op.t === 'dot') {
+          ctx.beginPath();
+          ctx.arc(cx + op.x, cy - op.y, op.r || 3, 0, Math.PI * 2);
+          ctx.fillStyle = op.c;
+          ctx.fill();
+        }
+      });
+    }
+
+    function runLivePython() {
+      const container = document.getElementById('pyResultContainer');
+      if (!pyodideReady) {
+        container.innerHTML = '<div class="text-xs text-slate-400 p-3">Python 3.12 엔진 로딩 중입니다. 잠시 후 자동 실행됩니다...</div>';
+        return;
+      }
+      const code = document.getElementById('codeEditorPy').value;
+      const stdinVal = document.getElementById('stdinInput').value;
+      const t0 = performance.now();
+      const res = executePythonIsolated(code, stdinVal, true);
+      const elapsed = (performance.now() - t0).toFixed(1);
+
+      let html = '';
+
+      if (res.tkWindow) {
+        const w = res.tkWindow;
+        html += `
+          <div class="rounded-xl border border-slate-300 shadow-md overflow-hidden bg-slate-100">
+            <div class="bg-slate-800 text-white px-3 py-1.5 flex items-center justify-between text-[11px]">
+              <span class="font-bold flex items-center gap-1.5"><span>🪟</span> ${escapeHtml(w.title)}</span>
+              <span class="font-mono text-slate-400">${escapeHtml(w.geom)}</span>
+            </div>
+            <div class="p-5 flex flex-col items-center justify-center gap-3 min-h-[120px] bg-white">
+              ${w.widgets.map(wg => wg.type === 'label'
+                ? `<div id="tk_dom_${wg.id}" class="text-sm font-bold text-slate-800">${escapeHtml(wg.text)}</div>`
+                : `<button onclick="triggerTkCallback('${wg.cmd}')" class="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs font-bold shadow transition">${escapeHtml(wg.text)}</button>`
+              ).join('')}
+            </div>
+          </div>`;
+      }
+
+      if (res.turtleOps && res.turtleOps.length > 0) {
+        html += `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span class="font-bold text-sky-700">🐢 Turtle 그래픽 캔버스 (${res.turtleOps.length}개 드로잉 연산)</span>
+              <span class="font-mono">${elapsed} ms</span>
+            </div>
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white flex justify-center">
+              <canvas id="turtleCanvas" width="520" height="360" class="w-full max-w-[520px] h-auto block"></canvas>
+            </div>
+          </div>`;
+      }
+
+      if (!res.ok) {
+        html += `
+          <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 space-y-2">
+            <div class="font-bold text-xs text-rose-700">⚠️ Python 실행 오류 (Traceback)</div>
+            <pre class="text-xs font-mono whitespace-pre-wrap text-rose-800 bg-white/80 p-2.5 rounded border border-rose-200 overflow-x-auto">${escapeHtml(res.error)}</pre>
+          </div>`;
+      }
+
+      const outText = res.stdout || (res.ok && !res.tkWindow && (!res.turtleOps || res.turtleOps.length === 0) ? '(출력 없음 — print()를 사용해 결과를 확인해 보세요)' : '');
+      if (outText || res.tkWindow) {
+        html += `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span class="font-bold text-slate-600">▶ 표준 출력 (stdout)</span>
+              <span class="font-mono">${elapsed} ms</span>
+            </div>
+            <pre id="liveStdoutPre" class="p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs whitespace-pre-wrap leading-relaxed max-h-60 overflow-auto">${escapeHtml(outText)}</pre>
+          </div>`;
+      }
+
+      container.innerHTML = html;
+
+      if (res.turtleOps && res.turtleOps.length > 0) {
+        const cvs = document.getElementById('turtleCanvas');
+        if (cvs) drawTurtleCanvas(cvs, res.turtleOps, res.turtleBg);
+      }
+    }
+
+    function quickInspectItem(kind) {
+      switchCodeTab('py');
+      const ed = document.getElementById('codeEditorPy');
+      if (kind === 'finaltext') {
+        ed.value = `# [빠른 조회] finaltext.txt 전체 내용 읽기\nwith open("finaltext.txt", "r", encoding="utf-8") as f:  # 텍스트 파일 열기\n    print(f.read())  # 전체 내용 출력`;
+      } else if (kind === 'csv') {
+        ed.value = `# [빠른 조회] python2.csv 상위 5명 데이터 확인\nimport csv  # csv 모듈 불러오기\nwith open("python2.csv", "r", encoding="utf-8", newline="") as f:  # CSV 열기\n    for idx, row in enumerate(csv.reader(f)):  # 행 순회\n        if idx <= 5:  # 헤더 + 상위 5행만 출력\n            print(idx, row)  # 행 번호와 리스트 출력`;
+      } else if (kind === 'gugudan') {
+        ed.value = GUGUDAN_CONTENT;
+      } else if (kind === 'types') {
+        ed.value = `# [빠른 조회] 파이썬 기본 자료형 type() 확인\nfor val in [3, 3.14, "파이썬", True, [1, 2], (1, 2), {"a": 1}, {1, 2}]:  # 8가지 대표 자료형 순회\n    print(f"{str(val):12} -> {type(val).__name__}")  # 값과 타입 이름 출력`;
+      }
+      runLivePython();
+    }
+
+    // =========================================================================
+    // 8. UI RENDERERS (Mode Switch, Sidebar, Active Lesson, Drills)
+    // =========================================================================
+    function switchViewMode(mode) {
+      appState.activeMode = mode;
+      saveState();
+
+      ['study', 'final', 'debug', 'reference'].forEach(m => {
+        const sec = document.getElementById(m + 'ModeContainer');
+        const btn = document.getElementById('btnMode' + m.charAt(0).toUpperCase() + m.slice(1));
+        if (!sec || !btn) return;
+        if (m === mode) {
+          sec.classList.remove('hidden');
+          btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-sky-600 text-white shadow';
+        } else {
+          sec.classList.add('hidden');
+          btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-slate-300 hover:text-white';
+        }
+      });
+
+      if (mode === 'final') renderFinalPractice();
+      if (mode === 'debug') renderDebugNotes();
+      if (mode === 'reference') renderReferenceMode();
+      lucide.createIcons();
+    }
+
+    function setSidebarFilter(f) {
+      appState.sidebarFilter = f;
+      ['all', 'starred', 'uncompleted', 'debug'].forEach(k => {
+        const b = document.getElementById('filterBtn_' + k);
+        b.className = k === f
+          ? 'flex-1 py-1 text-[11px] font-semibold rounded-md bg-sky-600 text-white transition'
+          : 'flex-1 py-1 text-[11px] font-semibold rounded-md bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      });
+      renderSidebarList();
+    }
+
+    function renderSidebarList() {
+      const container = document.getElementById('sidebarListContainer');
+      const kw = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+      const total = CURRICULUM_DATA.length;
+      const doneCnt = appState.completedIds.length;
+      const pct = Math.round((doneCnt / total) * 100);
+      document.getElementById('progressCountText').textContent = `${doneCnt} / ${total} 완료 (${pct}%)`;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+
+      const filtered = CURRICULUM_DATA.filter(item => {
+        if (appState.sidebarFilter === 'starred' && !appState.starredIds.includes(item.id)) return false;
+        if (appState.sidebarFilter === 'uncompleted' && appState.completedIds.includes(item.id)) return false;
+        if (appState.sidebarFilter === 'debug' && item.category !== 'debug') return false;
+        if (kw) {
+          const blob = [item.fileName, item.title, item.group, item.subBadge, ...item.tags].join(' ').toLowerCase();
+          if (!blob.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="text-xs text-slate-400 text-center py-8">검색 조건에 맞는 단원이 없습니다.</div>';
+        return;
+      }
+
+      const groups = {};
+      filtered.forEach(item => {
+        if (!groups[item.group]) groups[item.group] = [];
+        groups[item.group].push(item);
+      });
+
+      container.innerHTML = Object.entries(groups).map(([gName, items]) => `
+        <div class="space-y-1.5">
+          <div class="px-2 text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">${escapeHtml(gName)}</div>
+          ${items.map(it => {
+            const active = it.id === appState.activeLessonId;
+            const done = appState.completedIds.includes(it.id);
+            const star = appState.starredIds.includes(it.id);
+            return `
+              <button onclick="selectLesson('${it.id}')" class="w-full text-left p-2.5 rounded-xl border transition-all flex items-start gap-2.5 ${active ? 'bg-sky-50 border-sky-300 shadow-sm' : 'bg-white border-slate-100 hover:bg-slate-50 hover:border-slate-200'}">
+                <span class="mt-0.5 shrink-0 ${done ? 'text-sky-600' : 'text-slate-300'}">
+                  <i data-lucide="${done ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-mono font-bold truncate ${active ? 'text-sky-900' : 'text-slate-800'}">${escapeHtml(it.fileName)}</span>
+                    ${star ? '<span class="text-amber-500 text-xs shrink-0">★</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">${escapeHtml(it.title)}</div>
+                </div>
+              </button>`;
+          }).join('')}
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function selectLesson(id) {
+      appState.activeLessonId = id;
+      appState.allDrillsExpanded = false;
+      saveState();
+      renderActiveLesson();
+      renderSidebarList();
+    }
+
+    function navigateLesson(delta) {
+      const idx = CURRICULUM_DATA.findIndex(c => c.id === appState.activeLessonId);
+      const next = (idx + delta + CURRICULUM_DATA.length) % CURRICULUM_DATA.length;
+      selectLesson(CURRICULUM_DATA[next].id);
+    }
+
+    function renderActiveLesson() {
+      const lesson = CURRICULUM_DATA.find(c => c.id === appState.activeLessonId) || CURRICULUM_DATA[0];
+
+      document.getElementById('activeChapterBadge').textContent = lesson.group;
+      document.getElementById('activeFileName').textContent = lesson.fileName;
+      document.getElementById('activeSubFileBadge').textContent = lesson.subBadge;
+      document.getElementById('activeTitleDesc').textContent = lesson.title;
+
+      const isStar = appState.starredIds.includes(lesson.id);
+      const isDone = appState.completedIds.includes(lesson.id);
+      document.getElementById('btnToggleStar').className = isStar
+        ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-300 bg-amber-50 text-amber-700 transition'
+        : 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-amber-50 transition';
+      document.getElementById('btnToggleDone').className = isDone
+        ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-sky-300 bg-sky-50 text-sky-700 transition'
+        : 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-sky-50 transition';
+
+      document.getElementById('codeEditorPy').value = lesson.pyCode;
+      document.getElementById('codeEditorData').value = VIRTUAL_DATA_SUMMARY;
+      document.getElementById('stdinInput').value = lesson.defaultStdin || '';
+      switchCodeTab('py');
+
+      document.getElementById('activeTagsContainer').innerHTML = lesson.tags.map(t =>
+        `<span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(t)}</span>`
+      ).join('');
+      document.getElementById('activeExplanationList').innerHTML = lesson.explanations.map(e =>
+        `<div class="flex items-start gap-2"><span class="text-sky-500 font-bold mt-0.5">•</span><div>${e}</div></div>`
+      ).join('');
+      document.getElementById('activeExamTip').textContent = lesson.examTip;
+
+      const pitBox = document.getElementById('deepPitfallContainer');
+      if (lesson.pitfalls && lesson.pitfalls.length > 0) {
+        pitBox.classList.remove('hidden');
+        pitBox.innerHTML = `<div class="text-xs font-extrabold text-rose-700">🚨 원본 실습 코드 단골 실수 비교 (❌ 오답/버그 vs ⭕ 수정 코드)</div>` +
+          lesson.pitfalls.map(p => `
+            <div class="rounded-xl border border-slate-200 overflow-hidden text-xs">
+              <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+                <div class="p-3 bg-rose-50/70">
+                  <div class="font-bold text-rose-700 mb-1">❌ 원본 오답/버그</div>
+                  <pre class="font-mono text-[11px] text-rose-950 whitespace-pre-wrap">${escapeHtml(p.wrong)}</pre>
+                </div>
+                <div class="p-3 bg-emerald-50/70">
+                  <div class="font-bold text-emerald-700 mb-1">⭕ 올바른 수정 코드</div>
+                  <pre class="font-mono text-[11px] text-emerald-950 whitespace-pre-wrap">${escapeHtml(p.right)}</pre>
+                </div>
+              </div>
+              <div class="px-3 py-2 bg-slate-50 text-[11px] text-slate-600 border-t border-slate-200">${escapeHtml(p.desc)}</div>
+            </div>`).join('');
+      } else {
+        pitBox.classList.add('hidden');
+        pitBox.innerHTML = '';
+      }
+
+      document.getElementById('cheatSheetTitle').textContent = `${lesson.fileName} 핵심 치트시트`;
+      document.getElementById('cheatSheetBody').innerHTML = lesson.cheatSheet.map(([k, v]) => `
+        <tr>
+          <td class="py-2 pr-3 font-mono font-semibold text-sky-300 align-top whitespace-nowrap">${escapeHtml(k)}</td>
+          <td class="py-2 text-slate-300 leading-relaxed">${escapeHtml(v)}</td>
+        </tr>`).join('');
+
+      renderDrills(lesson);
+      document.getElementById('personalNoteInput').value = appState.notes[lesson.id] || '';
+      if (pyodideReady) runLivePython();
+      lucide.createIcons();
+    }
+
+    function renderDrills(lesson) {
+      const box = document.getElementById('activeDrillsContainer');
+      if (!lesson.drills || lesson.drills.length === 0) {
+        box.innerHTML = '<div class="text-xs text-slate-400">등록된 연습문제가 없습니다.</div>';
+        return;
+      }
+      box.innerHTML = lesson.drills.map((d, idx) => {
+        const badgeColor = d.lv === '기초' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : d.lv === '표준' ? 'bg-sky-50 text-sky-700 border-sky-200'
+          : 'bg-rose-50 text-rose-700 border-rose-200';
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-900 text-white">${escapeHtml(d.qNum)}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor}">${escapeHtml(d.lv)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleDrillAnswer(${idx})" class="px-2 py-1 rounded text-[11px] font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200">답안 보기</button>
+                <button onclick="loadDrillToEditor(${idx})" class="px-2.5 py-1 rounded text-[11px] font-bold bg-sky-600 hover:bg-sky-500 text-white">에디터 실행 ▶</button>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHtml(d.prompt)}</p>
+            <div id="drillAns_${idx}" class="${appState.allDrillsExpanded ? '' : 'hidden'} bg-slate-900 text-sky-200 rounded-lg p-3 font-mono text-xs whitespace-pre-wrap">${escapeHtml(d.code)}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function toggleDrillAnswer(idx) {
+      const el = document.getElementById('drillAns_' + idx);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function toggleAllDrillAnswers() {
+      appState.allDrillsExpanded = !appState.allDrillsExpanded;
+      const lesson = CURRICULUM_DATA.find(c => c.id === appState.activeLessonId);
+      renderDrills(lesson);
+    }
+
+    function loadDrillToEditor(idx) {
+      const lesson = CURRICULUM_DATA.find(c => c.id === appState.activeLessonId);
+      if (!lesson || !lesson.drills[idx]) return;
+      switchCodeTab('py');
+      document.getElementById('codeEditorPy').value = `# [${lesson.drills[idx].qNum}] ${lesson.drills[idx].prompt}\n${lesson.drills[idx].code}`;
+      document.getElementById('stdinInput').value = lesson.drills[idx].stdin || '';
+      runLivePython();
+      showToast(`${lesson.drills[idx].qNum} 모범답안을 실행했습니다.`);
+    }
+
+    function switchCodeTab(tab) {
+      const pyEd = document.getElementById('codeEditorPy');
+      const dataEd = document.getElementById('codeEditorData');
+      const bPy = document.getElementById('tabBtnPy');
+      const bData = document.getElementById('tabBtnData');
+      if (tab === 'py') {
+        pyEd.classList.remove('hidden');
+        dataEd.classList.add('hidden');
+        bPy.className = 'flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-semibold bg-sky-600 text-white';
+        bData.className = 'flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-semibold bg-slate-800 text-slate-300 hover:text-white';
+      } else {
+        pyEd.classList.add('hidden');
+        dataEd.classList.remove('hidden');
+        bPy.className = 'flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-semibold bg-slate-800 text-slate-300 hover:text-white';
+        bData.className = 'flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-semibold bg-amber-600 text-white';
+      }
+    }
+
+    function resetCurrentCode() {
+      const lesson = CURRICULUM_DATA.find(c => c.id === appState.activeLessonId);
+      document.getElementById('codeEditorPy').value = lesson.pyCode;
+      document.getElementById('stdinInput').value = lesson.defaultStdin || '';
+      runLivePython();
+      showToast('단원 기본 코드로 초기화했습니다.');
+    }
+
+    function copyTextFallback(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(msg || '클립보드에 복사했습니다.');
+    }
+
+    function copyCurrentCode() {
+      copyTextFallback(document.getElementById('codeEditorPy').value, '파이썬 코드를 클립보드에 복사했습니다.');
+    }
+
+    function toggleStarCurrent() {
+      const id = appState.activeLessonId;
+      if (appState.starredIds.includes(id)) appState.starredIds = appState.starredIds.filter(x => x !== id);
+      else appState.starredIds.push(id);
+      saveState();
+      renderActiveLesson();
+      renderSidebarList();
+    }
+
+    function toggleDoneCurrent() {
+      const id = appState.activeLessonId;
+      if (appState.completedIds.includes(id)) appState.completedIds = appState.completedIds.filter(x => x !== id);
+      else appState.completedIds.push(id);
+      saveState();
+      renderActiveLesson();
+      renderSidebarList();
+    }
+
+    let noteTimer = null;
+    function savePersonalNote() {
+      appState.notes[appState.activeLessonId] = document.getElementById('personalNoteInput').value;
+      saveState();
+      const ind = document.getElementById('noteSavedIndicator');
+      ind.classList.remove('opacity-0');
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(() => ind.classList.add('opacity-0'), 1400);
+    }
+
+    // =========================================================================
+    // 9. MODE 2: FINAL PRACTICE 15 AUTO-GRADER
+    // =========================================================================
+    function setFinalFilter(f) {
+      appState.finalFilter = f;
+      ['all', '4', '6', '8', 'unsolved'].forEach(k => {
+        const b = document.getElementById('finalFilter_' + k);
+        if (!b) return;
+        b.className = k === f
+          ? 'px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white'
+          : 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+      renderFinalPractice();
+    }
+
+    function updateFinalScoreboard() {
+      const solvedKeys = Object.keys(appState.finalScores || {});
+      const totalPts = solvedKeys.reduce((acc, k) => acc + (Number(appState.finalScores[k]) || 0), 0);
+      const cntEl = document.getElementById('finalSolvedCount');
+      const scEl = document.getElementById('finalTotalScore');
+      if (cntEl) cntEl.textContent = solvedKeys.length;
+      if (scEl) scEl.textContent = totalPts;
+    }
+
+    function toggleAllFinalSolutions() {
+      appState.allFinalSolutionsOpen = !appState.allFinalSolutionsOpen;
+      renderFinalPractice();
+    }
+
+    function toggleSingleFinalSolution(n) {
+      const el = document.getElementById('finalSol_' + n);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function saveFinalDraft(n) {
+      const ta = document.getElementById('finalInput_' + n);
+      if (!ta) return;
+      appState.finalDrafts[n] = ta.value;
+      saveState();
+    }
+
+    function normalizeStdout(s) {
+      return String(s || '')
+        .replace(/\r\n/g, '\n')
+        .split('\n')
+        .map(line => line.trimEnd())
+        .join('\n')
+        .trim();
+    }
+
+    function gradeFinalProblem(n) {
+      if (!pyodideReady) {
+        showToast('Python 3.12 엔진 로딩 중입니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      const prob = FINAL_PRACTICE_15.find(p => p.n === n);
+      const ta = document.getElementById('finalInput_' + n);
+      const msg = document.getElementById('finalMsg_' + n);
+      const card = document.getElementById('finalCard_' + n);
+      const outBox = document.getElementById('finalOut_' + n);
+      const code = (ta.value || '').trim();
+      appState.finalDrafts[n] = ta.value;
+
+      if (!code) {
+        msg.className = 'text-xs font-bold text-amber-600';
+        msg.textContent = '파이썬 코드를 먼저 입력해 주세요.';
+        return;
+      }
+
+      const res = executePythonIsolated(code, prob.stdin || '', false);
+      outBox.classList.remove('hidden');
+
+      if (!res.ok) {
+        delete appState.finalScores[n];
+        saveState();
+        updateFinalScoreboard();
+        card.className = 'bg-white rounded-2xl shadow-sm border-2 border-rose-300 overflow-hidden transition';
+        msg.className = 'text-xs font-bold text-rose-600';
+        msg.textContent = '⚠️ 실행 오류가 발생했습니다.';
+        outBox.innerHTML = `<pre class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 font-mono text-[11px] whitespace-pre-wrap">${escapeHtml(res.error)}</pre>`;
+        return;
+      }
+
+      const actual = normalizeStdout(res.stdout);
+      const expected = normalizeStdout(prob.expected);
+      outBox.innerHTML = `
+        <div class="text-[11px] font-bold text-slate-500 mb-1">▶ 내 코드 실행 출력 (stdout)</div>
+        <pre class="p-2.5 rounded-lg bg-slate-900 text-emerald-300 font-mono text-xs whitespace-pre-wrap">${escapeHtml(actual || '(출력 없음)')}</pre>`;
+
+      if (actual === expected) {
+        appState.finalScores[n] = prob.pts;
+        saveState();
+        updateFinalScoreboard();
+        card.className = 'bg-emerald-50/40 rounded-2xl shadow-sm border-2 border-emerald-400 overflow-hidden transition';
+        msg.className = 'text-xs font-extrabold text-emerald-700';
+        msg.textContent = `✅ 정답입니다! (+${prob.pts}점)`;
+        showToast(`문제 ${n} 정답! (+${prob.pts}점)`);
+      } else {
+        delete appState.finalScores[n];
+        saveState();
+        updateFinalScoreboard();
+        card.className = 'bg-white rounded-2xl shadow-sm border-2 border-rose-300 overflow-hidden transition';
+        msg.className = 'text-xs font-extrabold text-rose-600';
+        msg.textContent = '❌ 출력 결과가 기대 결과와 다릅니다. 공백·줄바꿈·형식을 확인해 보세요.';
+      }
+    }
+
+    function sendFinalToPlayground(n) {
+      const prob = FINAL_PRACTICE_15.find(p => p.n === n);
+      const draft = (appState.finalDrafts[n] || '').trim();
+      switchViewMode('study');
+      switchCodeTab('py');
+      document.getElementById('codeEditorPy').value = draft
+        ? `# [기말 대비 문제 ${n}] 내 작성 코드\n${draft}`
+        : `# [기말 대비 문제 ${n}] 모범답안\n${prob.solution}`;
+      document.getElementById('stdinInput').value = prob.stdin || '';
+      runLivePython();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`기말 대비 문제 ${n}을 실습기로 불러왔습니다.`);
+    }
+
+    function renderFinalPractice() {
+      updateFinalScoreboard();
+      const box = document.getElementById('finalProblemsContainer');
+      const filtered = FINAL_PRACTICE_15.filter(p => {
+        if (appState.finalFilter === 'all') return true;
+        if (appState.finalFilter === 'unsolved') return !appState.finalScores[p.n];
+        return String(p.pts) === appState.finalFilter;
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = '<div class="bg-white rounded-2xl p-10 text-center text-sm text-slate-400 border border-slate-200">해당 조건의 문제가 없습니다.</div>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(p => {
+        const solved = Boolean(appState.finalScores[p.n]);
+        const draft = appState.finalDrafts[p.n] || '';
+        const borderCls = solved ? 'bg-emerald-50/40 rounded-2xl shadow-sm border-2 border-emerald-400 overflow-hidden transition' : 'bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden transition';
+        return `
+          <article id="finalCard_${p.n}" class="${borderCls}">
+            <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-0.5 rounded-lg bg-sky-500 text-slate-950 font-mono font-extrabold text-xs">문제 ${p.n}</span>
+                <span class="text-amber-400 text-sm tracking-wider">${p.stars}</span>
+                <span class="text-xs font-bold text-slate-300">${p.pts}점</span>
+                ${solved ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">✓ 정답 완료</span>' : ''}
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleSingleFinalSolution(${p.n})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">모범답안 보기</button>
+                <button onclick="sendFinalToPlayground(${p.n})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-sky-600 text-slate-200 hover:text-white border border-slate-700 transition">실습기에서 열기 ▶</button>
+              </div>
+            </div>
+
+            <div class="p-5 grid grid-cols-1 xl:grid-cols-12 gap-5">
+              <div class="xl:col-span-7 space-y-3">
+                <p class="text-sm text-slate-800 leading-relaxed">${p.prompt}</p>
+                ${p.bugCode ? `<div class="rounded-xl bg-rose-950 text-rose-100 p-3.5 border border-rose-800"><div class="text-[11px] font-bold text-rose-300 mb-1">🐞 버그가 있는 원본 코드 (수정 필요)</div><pre class="font-mono text-xs whitespace-pre-wrap leading-relaxed">${escapeHtml(p.bugCode)}</pre></div>` : ''}
+                <div class="space-y-2">
+                  <textarea id="finalInput_${p.n}" oninput="saveFinalDraft(${p.n})" rows="5" spellcheck="false" placeholder="여기에 Python 코드를 작성하고 [실행 & 자동 채점]을 누르세요..." class="w-full p-3 bg-slate-900 text-sky-100 font-mono text-xs sm:text-sm rounded-xl border border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">${escapeHtml(draft)}</textarea>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="gradeFinalProblem(${p.n})" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition">실행 &amp; 자동 채점 ▶</button>
+                    <button onclick="document.getElementById('finalInput_${p.n}').value=''; saveFinalDraft(${p.n});" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 transition">지우기</button>
+                    <span id="finalMsg_${p.n}" class="text-xs font-bold ${solved ? 'text-emerald-700' : 'text-slate-400'}">${solved ? `✅ 정답 완료 (+${p.pts}점)` : ''}</span>
+                  </div>
+                </div>
+                <div id="finalOut_${p.n}" class="hidden pt-1"></div>
+                <div id="finalSol_${p.n}" class="${appState.allFinalSolutionsOpen ? '' : 'hidden'} rounded-xl bg-slate-900 text-sky-200 p-3.5 border border-slate-800">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold text-amber-300">💡 Python 모범답안 (전 줄 주석)</span>
+                    <button onclick="document.getElementById('finalInput_${p.n}').value = FINAL_PRACTICE_15[${p.n - 1}].solution; saveFinalDraft(${p.n}); gradeFinalProblem(${p.n});" class="text-[11px] text-sky-400 hover:underline font-semibold">입력칸에 넣고 채점</button>
+                  </div>
+                  <pre class="font-mono text-xs whitespace-pre-wrap leading-relaxed">${escapeHtml(p.solution)}</pre>
+                </div>
+              </div>
+
+              <div class="xl:col-span-5 space-y-2">
+                <div class="text-xs font-bold text-amber-700">🎯 기대 출력 결과 (stdout)</div>
+                ${p.stdin ? `<div class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">자동 테스트 stdin: <strong>${escapeHtml(p.stdin.replace(/\n/g, ' ↵ '))}</strong></div>` : ''}
+                <pre class="p-4 rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs whitespace-pre-wrap leading-relaxed border border-slate-800">${escapeHtml(p.expected)}</pre>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 10. MODE 3: ERROR DEBUGGING & CORE SUMMARY NOTES RENDERER
+    // =========================================================================
+    function setDebugFilter(part) {
+      appState.debugPartFilter = part;
+      renderDebugNotes();
+    }
+
+    function sendDebugCodeToPlayground(code) {
+      switchViewMode('study');
+      switchCodeTab('py');
+      document.getElementById('codeEditorPy').value = code;
+      document.getElementById('stdinInput').value = '';
+      runLivePython();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('디버깅 예제를 실습기로 불러와 실행했습니다!');
+    }
+
+    function renderDebugNotes() {
+      const parts = ['all', '실습 버그 리포트 (1~6번)', '실습 버그 리포트 (7~12번)', '핵심 개념 압축 요약'];
+      document.getElementById('debugNavPills').innerHTML = parts.map(p => {
+        const active = appState.debugPartFilter === p;
+        return `<button onclick="setDebugFilter('${p}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-sky-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">${p === 'all' ? '전체 보기' : p}</button>`;
+      }).join('');
+
+      const kw = (document.getElementById('debugSearchInput').value || '').trim().toLowerCase();
+      const items = DEBUG_SUMMARY_SECTIONS.filter(sec => {
+        if (appState.debugPartFilter !== 'all' && sec.part !== appState.debugPartFilter) return false;
+        if (kw) {
+          const blob = (sec.part + sec.badge + sec.title + sec.summary + sec.points.join(' ') + sec.pyCode).toLowerCase();
+          if (!blob.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById('debugCardsContainer');
+      if (items.length === 0) {
+        container.innerHTML = '<div class="bg-white rounded-2xl p-10 text-center text-sm text-slate-400 border border-slate-200">검색어와 일치하는 항목이 없습니다.</div>';
+        return;
+      }
+
+      container.innerHTML = items.map(sec => `
+        <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 text-[11px] font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">${escapeHtml(sec.part)}</span>
+                <span class="text-xs font-mono text-slate-400">${escapeHtml(sec.badge)}</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold">${escapeHtml(sec.title)}</h3>
+            </div>
+            <button onclick='sendDebugCodeToPlayground(${JSON.stringify(sec.pyCode)})' class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition shrink-0">실습기에서 실행 ▶</button>
+          </div>
+
+          <div class="p-6 space-y-5">
+            <p class="text-sm text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5">${escapeHtml(sec.summary)}</p>
+            <div class="space-y-2.5 text-sm text-slate-800 leading-relaxed">
+              ${sec.points.map(pt => `<div class="flex items-start gap-2"><span class="text-sky-600 font-extrabold mt-0.5">▸</span><div>${pt}</div></div>`).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 pt-2">
+              <div class="xl:col-span-7 overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-xs border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                      <th class="px-3 py-2 text-left font-bold">항목</th>
+                      <th class="px-3 py-2 text-left font-bold text-rose-700">원본 / 함정</th>
+                      <th class="px-3 py-2 text-left font-bold text-emerald-700">올바른 수정 / 정답</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${sec.compareRows.map(([k, o, m]) => `
+                      <tr class="hover:bg-slate-50">
+                        <td class="px-3 py-2 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(k)}</td>
+                        <td class="px-3 py-2 font-mono text-[11px] text-rose-800 bg-rose-50/30">${escapeHtml(o)}</td>
+                        <td class="px-3 py-2 font-mono text-[11px] text-emerald-900 bg-emerald-50/30 font-semibold">${escapeHtml(m)}</td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="xl:col-span-5 bg-slate-900 rounded-xl p-4 border border-slate-800">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-mono font-bold text-sky-400">수정 완료 Python 예제</span>
+                  <button onclick='copyTextFallback(${JSON.stringify(sec.pyCode)}, "예제 코드를 복사했습니다.")' class="text-[11px] text-slate-400 hover:text-white">복사</button>
+                </div>
+                <pre class="text-xs font-mono text-sky-100 whitespace-pre-wrap leading-relaxed overflow-x-auto">${escapeHtml(sec.pyCode)}</pre>
+              </div>
+            </div>
+          </div>
+        </article>`).join('');
+    }
+
+    // =========================================================================
+    // 11. MODE 4: PRACTICE FILES & SYNTAX ENCYCLOPEDIA RENDERER
+    // =========================================================================
+    function buildSyntaxTableHtml() {
+      return `
+        <table class="w-full text-xs border-collapse border border-slate-200 rounded-xl overflow-hidden">
+          <thead>
+            <tr class="bg-slate-900 text-white">
+              <th class="px-3 py-2.5 text-left font-bold">분류</th>
+              <th class="px-3 py-2.5 text-left font-bold text-sky-300">Python 3.12 문법</th>
+              <th class="px-3 py-2.5 text-left font-bold text-slate-300">핵심 설명 &amp; 주의사항</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${PYTHON_SYNTAX_DICT.map(([cat, syn, desc], idx) => `
+              <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'} hover:bg-sky-50/40">
+                <td class="px-3 py-2 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(cat)}</td>
+                <td class="px-3 py-2 font-mono text-[11px] text-sky-900 font-semibold">${escapeHtml(syn)}</td>
+                <td class="px-3 py-2 text-[11px] text-slate-600">${escapeHtml(desc)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function renderReferenceMode() {
+      const csvRows = PYTHON2_CSV_CONTENT.split('\n').map(r => r.split(','));
+      const csvHeader = csvRows[0];
+      const csvBody = csvRows.slice(1);
+
+      document.getElementById('practiceFilesGrid').innerHTML = `
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-white flex flex-col">
+          <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+            <span class="font-mono font-bold text-sm text-sky-400">finaltext.txt</span>
+            <span class="text-[11px] text-slate-300">원본 5줄 그대로 마운트</span>
+          </div>
+          <div class="p-4 bg-slate-50 font-mono text-xs space-y-1">
+            ${FINALTEXT_CONTENT.split('\n').map((l, i) => `<div><span class="text-slate-400 select-none mr-3">${i + 1}</span><span class="text-slate-800">${escapeHtml(l)}</span></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-white flex flex-col">
+          <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+            <span class="font-mono font-bold text-sm text-sky-400">gugudan.py</span>
+            <span class="text-[11px] text-slate-300">이중 for문 + f-string</span>
+          </div>
+          <pre class="p-4 bg-slate-950 text-sky-200 font-mono text-xs whitespace-pre-wrap leading-relaxed flex-1">${escapeHtml(GUGUDAN_CONTENT)}</pre>
+        </div>
+
+        <div class="lg:col-span-2 border border-slate-200 rounded-xl overflow-hidden bg-white flex flex-col">
+          <div class="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-mono font-bold text-sm text-sky-400">python2.csv</span>
+              <span class="text-[11px] text-amber-300 ml-2">※ 업로드된 원본 CSV가 비어 있어 14.py의 집계 스키마(13명·12개 게임)에 맞춰 샘플 데이터를 재구성했습니다.</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[11px] border-collapse">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200">
+                  ${csvHeader.map(c => `<th class="px-2.5 py-1.5 text-left font-bold text-slate-700 whitespace-nowrap">${escapeHtml(c)}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${csvBody.map(r => `<tr class="hover:bg-sky-50/40">${r.map(cell => `<td class="px-2.5 py-1 font-mono text-slate-800 whitespace-nowrap">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+
+      document.getElementById('syntaxFullTable').innerHTML = buildSyntaxTableHtml();
+    }
+
+    // =========================================================================
+    // 12. MODALS, TOAST, SHORTCUTS & UTILS
+    // =========================================================================
+    function openSyntaxModal() {
+      document.getElementById('syntaxModalBody').innerHTML = buildSyntaxTableHtml();
+      const modal = document.getElementById('syntaxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeSyntaxModal() {
+      const modal = document.getElementById('syntaxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openConfirmModal(action) {
+      pendingConfirmAction = action;
+      document.getElementById('confirmModalTitle').textContent = action === 'all' ? '전체 진도 및 메모 초기화' : '기말 대비 15선 점수 초기화';
+      document.getElementById('confirmModalDesc').textContent = action === 'all'
+        ? '저장된 학습 완료 체크, 중요 표시, 개인 메모, 기말 대비 점수를 모두 초기화할까요?'
+        : '기말 대비 15선의 채점 점수와 작성한 코드 초안을 모두 초기화할까요?';
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmAction = null;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeConfirmAction() {
+      if (pendingConfirmAction === 'all') {
+        localStorage.removeItem(STORAGE_KEY);
+        appState.completedIds = [];
+        appState.starredIds = [];
+        appState.notes = {};
+        appState.finalScores = {};
+        appState.finalDrafts = {};
+        renderActiveLesson();
+        renderSidebarList();
+        renderFinalPractice();
+        showToast('모든 진도, 메모, 점수가 초기화되었습니다.');
+      } else if (pendingConfirmAction === 'final') {
+        appState.finalScores = {};
+        appState.finalDrafts = {};
+        saveState();
+        renderFinalPractice();
+        showToast('기말 대비 15선 점수가 초기화되었습니다.');
+      }
+      closeConfirmModal();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderSidebarList();
+      renderActiveLesson();
+      switchViewMode(appState.activeMode || 'study');
+      initPyodideEngine();
+
+      document.getElementById('codeEditorPy').addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          runLivePython();
+        }
+      });
+
+      document.getElementById('syntaxModal').addEventListener('click', (e) => {
+        if (e.target.id === 'syntaxModal') closeSyntaxModal();
+      });
+
+      document.getElementById('confirmModal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirmModal') closeConfirmModal();
+      });
+
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
